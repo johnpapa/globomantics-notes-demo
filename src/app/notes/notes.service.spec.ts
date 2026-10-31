@@ -1,0 +1,57 @@
+import { TestBed } from '@angular/core/testing';
+import { NotesService, STORAGE_KEY } from './notes.service';
+
+describe('NotesService', () => {
+  let service: NotesService;
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(NotesService);
+  });
+
+  it('starts with seed notes when storage is empty', () => {
+    expect(service.notes().length).toBe(3);
+  });
+
+  it('creates a note and persists it', () => {
+    const note = service.create({ title: 'New idea', body: 'Details' });
+
+    expect(service.getById(note.id)?.title).toBe('New idea');
+    expect(localStorage.getItem(STORAGE_KEY)).toContain('New idea');
+  });
+
+  it('uses "Untitled" for a blank title', () => {
+    const note = service.create({ title: '   ', body: '' });
+
+    expect(note.title).toBe('Untitled');
+  });
+
+  it('updates an existing note', () => {
+    const note = service.create({ title: 'Draft', body: 'v1' });
+
+    service.update(note.id, { title: 'Final', body: 'v2' });
+
+    expect(service.getById(note.id)).toEqual(
+      expect.objectContaining({ title: 'Final', body: 'v2' }),
+    );
+  });
+
+  it('returns undefined when updating a missing note', () => {
+    expect(service.update('missing', { title: 'x', body: 'y' })).toBeUndefined();
+  });
+
+  it('removes a note', () => {
+    const note = service.create({ title: 'Temp', body: '' });
+
+    service.remove(note.id);
+
+    expect(service.getById(note.id)).toBeUndefined();
+  });
+
+  it('lists the most recently updated note first', () => {
+    const note = service.create({ title: 'Newest', body: '' });
+
+    expect(service.notes()[0].id).toBe(note.id);
+  });
+});

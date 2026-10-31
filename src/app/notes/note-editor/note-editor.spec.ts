@@ -1,0 +1,60 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Note, NoteDraft } from '../note.model';
+import { NoteEditor } from './note-editor';
+
+const NOTE: Note = {
+  id: 'a',
+  title: 'First',
+  body: 'Alpha',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+};
+
+describe('NoteEditor', () => {
+  let fixture: ComponentFixture<NoteEditor>;
+  let element: HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [NoteEditor] }).compileComponents();
+    fixture = TestBed.createComponent(NoteEditor);
+    element = fixture.nativeElement as HTMLElement;
+  });
+
+  it('shows a prompt when no note is selected', async () => {
+    await fixture.whenStable();
+
+    expect(element.querySelector('.empty')?.textContent).toContain('Select a note');
+  });
+
+  it('fills the form from the selected note', async () => {
+    fixture.componentRef.setInput('note', NOTE);
+    await fixture.whenStable();
+
+    expect(element.querySelector<HTMLInputElement>('input')!.value).toBe('First');
+    expect(element.querySelector<HTMLTextAreaElement>('textarea')!.value).toBe('Alpha');
+  });
+
+  it('emits the edited draft on save', async () => {
+    fixture.componentRef.setInput('note', NOTE);
+    await fixture.whenStable();
+    const saved: NoteDraft[] = [];
+    fixture.componentInstance.save.subscribe((draft) => saved.push(draft));
+
+    const title = element.querySelector<HTMLInputElement>('input')!;
+    title.value = 'Renamed';
+    title.dispatchEvent(new Event('input'));
+    element.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+
+    expect(saved).toEqual([{ title: 'Renamed', body: 'Alpha' }]);
+  });
+
+  it('emits the note id on delete', async () => {
+    fixture.componentRef.setInput('note', NOTE);
+    await fixture.whenStable();
+    const removed: string[] = [];
+    fixture.componentInstance.remove.subscribe((id) => removed.push(id));
+
+    element.querySelector<HTMLButtonElement>('.delete')!.click();
+
+    expect(removed).toEqual(['a']);
+  });
+});
