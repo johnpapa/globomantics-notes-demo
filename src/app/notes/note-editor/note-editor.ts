@@ -19,6 +19,15 @@ import { Note, NoteDraft } from '../note.model';
             (input)="body.set(inputValue($event))"
           ></textarea>
         </label>
+        <label>
+          Tags
+          <input
+            name="tags"
+            placeholder="work, ideas"
+            [value]="tags()"
+            (input)="tags.set(inputValue($event))"
+          />
+        </label>
         <div class="actions">
           <button type="submit">Save</button>
           <button type="button" class="delete" (click)="remove.emit(current.id)">Delete</button>
@@ -61,10 +70,11 @@ export class NoteEditor {
 
   protected readonly title = linkedSignal(() => this.note()?.title ?? '');
   protected readonly body = linkedSignal(() => this.note()?.body ?? '');
+  protected readonly tags = linkedSignal(() => this.note()?.tags.join(', ') ?? '');
 
   protected onSave(event: Event): void {
     event.preventDefault();
-    this.save.emit({ title: this.title(), body: this.body() });
+    this.save.emit({ title: this.title(), body: this.body(), tags: this.tags().split(',') });
   }
 
   protected inputValue(event: Event): string {
