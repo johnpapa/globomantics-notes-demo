@@ -35,6 +35,24 @@ npm test
 Tests run once, headless, with Vitest and jsdom. There is one spec per component
 and service.
 
+## End-to-end tests
+
+```bash
+npx playwright install chromium   # first time only
+npm run e2e
+```
+
+Playwright starts the dev server on port 4200 (or reuses one that is already
+running) and drives the real app in Chromium at desktop and phone sizes. The
+tests fail on any console error, so a clean run means the app is ready to demo.
+Use `npm run e2e:ui` to watch them run.
+
+## Reset the demo data
+
+Notes are saved in the browser. To get the three starter notes back, open the
+browser's developer tools and run `localStorage.removeItem('northstar-notes')`,
+then reload.
+
 ## Build
 
 ```bash
@@ -43,12 +61,13 @@ npm run build
 
 ## Project layout
 
-| Path | What it is |
-| --- | --- |
-| `src/app/app.ts` | Root component that wires the list and editor together |
-| `src/app/notes/notes.service.ts` | Notes state (signals) and `localStorage` persistence |
-| `src/app/notes/notes-list/notes-list.ts` | Notes list component |
-| `src/app/notes/note-editor/note-editor.ts` | Note editor component |
-| `demo-sensitive/` | Fake secrets and customer data for the sandbox demo (see its README) |
-| `.github/copilot-instructions.md` | Repo guidance for Copilot. It is a request, not an enforced rule |
-| `.github/workflows/ci.yml` | Runs `npm ci`, `npm test`, and a build on pull requests |
+| Path                                       | What it is                                                                                   |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `src/app/app.ts`                           | Root component that wires the list and editor together                                       |
+| `src/app/notes/notes.service.ts`           | Notes state (signals) and `localStorage` persistence                                         |
+| `src/app/notes/notes-list/notes-list.ts`   | Notes list component                                                                         |
+| `src/app/notes/note-editor/note-editor.ts` | Note editor component                                                                        |
+| `demo-sensitive/`                          | Fake secrets and customer data for the sandbox demo (see its README)                         |
+| `.github/copilot-instructions.md`          | Repo guidance for Copilot. It is a request, not an enforced rule                             |
+| `e2e/`                                     | Playwright end-to-end tests                                                                  |
+| `.github/workflows/ci.yml`                 | Runs unit tests and a build (`build-and-test`) and Playwright tests (`e2e`) on pull requests |
