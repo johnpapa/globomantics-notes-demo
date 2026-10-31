@@ -70,7 +70,9 @@ export class NotesService {
   private load(): Note[] {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as Note[]) : [...SEED_NOTES];
+      const parsed: unknown = raw ? JSON.parse(raw) : null;
+      // Anything that isn't a list of notes (old or hand-edited data) falls back to the seeds.
+      return Array.isArray(parsed) ? (parsed as Note[]) : [...SEED_NOTES];
     } catch {
       return [...SEED_NOTES];
     }

@@ -18,6 +18,7 @@ import { Note } from '../note.model';
               type="button"
               class="note"
               [class.selected]="note.id === selectedId()"
+              [attr.aria-current]="note.id === selectedId() ? 'true' : null"
               (click)="select.emit(note.id)"
             >
               <span class="title">{{ note.title }}</span>
