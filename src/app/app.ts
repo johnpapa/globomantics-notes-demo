@@ -38,6 +38,11 @@ import { NotesService } from './notes/notes.service';
       grid-template-columns: 280px 1fr;
       gap: 1.5rem;
     }
+    @media (max-width: 640px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
   `,
 })
 export class App {

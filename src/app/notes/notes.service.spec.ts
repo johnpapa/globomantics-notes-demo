@@ -14,6 +14,20 @@ describe('NotesService', () => {
     expect(service.notes().length).toBe(3);
   });
 
+  it('falls back to seed notes when storage holds something other than a list', () => {
+    localStorage.setItem(STORAGE_KEY, '{"not":"a list"}');
+    TestBed.resetTestingModule();
+
+    expect(TestBed.inject(NotesService).notes().length).toBe(3);
+  });
+
+  it('falls back to seed notes when storage holds invalid JSON', () => {
+    localStorage.setItem(STORAGE_KEY, '{oops');
+    TestBed.resetTestingModule();
+
+    expect(TestBed.inject(NotesService).notes().length).toBe(3);
+  });
+
   it('creates a note and persists it', () => {
     const note = service.create({ title: 'New idea', body: 'Details' });
 

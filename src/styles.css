@@ -1,1 +1,6 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles. Component styles live next to each component. */
+body {
+  margin: 0;
+  background: #fff;
+  color: #1a1a1a;
+}
