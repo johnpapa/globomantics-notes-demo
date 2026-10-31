@@ -1,0 +1,21 @@
+customer_id,name,company,email,phone,plan,signup_date
+NS-1001,"Avery Lindqvist",Bluefin Bakery,avery.lindqvist@example.com,+1-555-0100,Free,2026-01-01
+NS-1002,"Bruno Castellanos",Cedar Hollow Farms,bruno.castellanos@example.com,+1-555-0101,Pro,2026-02-04
+NS-1003,"Chioma Adeyemi",Driftwood Design,chioma.adeyemi@example.com,+1-555-0102,Team,2026-03-07
+NS-1004,"Dario Kowalczyk",Ember Lane Studio,dario.kowalczyk@example.com,+1-555-0103,Pro,2026-04-10
+NS-1005,"Elena Marchetti",Fernway Logistics,elena.marchetti@example.com,+1-555-0104,Free,2026-05-13
+NS-1006,"Farid Haddad",Granite Peak Outfitters,farid.haddad@example.com,+1-555-0105,Team,2026-06-16
+NS-1007,"Greta Johansson",Harbor Light Dental,greta.johansson@example.com,+1-555-0106,Pro,2026-07-19
+NS-1008,"Hiro Tanabe",Ironleaf Analytics,hiro.tanabe@example.com,+1-555-0107,Team,2026-08-22
+NS-1009,"Ines Duarte",Juniper Row Books,ines.duarte@example.com,+1-555-0108,Free,2026-09-25
+NS-1010,"Jonah Whitfield",Kestrel Air Tours,jonah.whitfield@example.com,+1-555-0109,Pro,2026-01-01
+NS-1011,"Keiko Morales",Lantern Hill Cafe,keiko.morales@example.com,+1-555-0110,Free,2026-02-04
+NS-1012,"Liam O'Rourke",Maple Fork Supply,liam.orourke@example.com,+1-555-0111,Pro,2026-03-07
+NS-1013,"Maya Petrovic",Nightjar Audio,maya.petrovic@example.com,+1-555-0112,Team,2026-04-10
+NS-1014,"Nikhil Raman",Orchard Gate Vet,nikhil.raman@example.com,+1-555-0113,Pro,2026-05-13
+NS-1015,"Olivia Brandt",Pinecrest Tutoring,olivia.brandt@example.com,+1-555-0114,Free,2026-06-16
+NS-1016,"Pablo Ferreira",Quarry Stone Gym,pablo.ferreira@example.com,+1-555-0115,Team,2026-07-19
+NS-1017,"Quinn Abernathy",Riverbend Florist,quinn.abernathy@example.com,+1-555-0116,Pro,2026-08-22
+NS-1018,"Rosa Delgado",Saltmarsh Kayaks,rosa.delgado@example.com,+1-555-0117,Team,2026-09-25
+NS-1019,"Samir Qureshi",Thistle & Thread,samir.qureshi@example.com,+1-555-0118,Free,2026-01-01
+NS-1020,"Tessa Vandermeer",Upland Coffee Co,tessa.vandermeer@example.com,+1-555-0119,Pro,2026-02-04
