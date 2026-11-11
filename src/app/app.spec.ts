@@ -12,7 +12,17 @@ describe('App', () => {
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('h1')?.textContent).toBe('Northstar Notes');
+    expect(element.querySelector('h1')?.textContent).toBe('Globomantics Notes');
+  });
+
+  it('shows the fictional names disclaimer', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('footer.disclaimer')?.textContent?.trim()).toBe(
+      'Fictional names only. No affiliation with or endorsement by any real company.',
+    );
   });
 
   it('opens a new note in the editor when New note is clicked', async () => {

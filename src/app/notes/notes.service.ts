@@ -1,12 +1,12 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Note, NoteDraft } from './note.model';
 
-export const STORAGE_KEY = 'northstar-notes';
+export const STORAGE_KEY = 'globomantics-notes';
 
 const SEED_NOTES: Note[] = [
   {
     id: 'seed-1',
-    title: 'Welcome to Northstar Notes',
+    title: 'Welcome to Globomantics Notes',
     body: 'Select a note to edit it, or create a new one.',
     tags: ['getting-started'],
     updatedAt: '2026-01-05T09:00:00.000Z',

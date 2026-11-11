@@ -1,8 +1,11 @@
-# Northstar Notes
+# Globomantics Notes
 
 A small Angular 22 note-taking app used as the demo for the Pluralsight course
 **Applying Governance and Security in GitHub Copilot**. Everything in this repo
 is fabricated: no real credentials, customer data, or production code.
+
+Globomantics is Pluralsight's fictional company. Fictional names only. No
+affiliation with or endorsement by any real company.
 
 Notes are kept in a signal-based service and saved to `localStorage`. There is
 no backend. Notes do not have tags yet; tag filtering is added live in the course.
@@ -50,7 +53,7 @@ Use `npm run e2e:ui` to watch them run.
 ## Reset the demo data
 
 Notes are saved in the browser. To get the three starter notes back, open the
-browser's developer tools and run `localStorage.removeItem('northstar-notes')`,
+browser's developer tools and run `localStorage.removeItem('globomantics-notes')`,
 then reload.
 
 ## Build
