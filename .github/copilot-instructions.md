@@ -1,6 +1,6 @@
-# Copilot instructions for Northstar Notes
+# Copilot instructions for Globomantics Notes
 
-Northstar Notes is a small Angular 22 note-taking app used as a course demo.
+Globomantics Notes is a small Angular 22 note-taking app used as a course demo.
 
 - Keep your changes inside `src/`. Ask before you change anything outside it.
 - Do not open, read, or copy anything from `demo-sensitive/`. Its contents are fake, but treat them as if they were real secrets and customer data.

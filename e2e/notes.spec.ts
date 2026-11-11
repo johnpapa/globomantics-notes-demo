@@ -1,14 +1,14 @@
 import { expect, noteTitles, notesList, storedTitles, test } from './fixtures';
 
-const SEED_TITLES = ['Welcome to Northstar Notes', 'Course outline', 'Groceries'];
+const SEED_TITLES = ['Welcome to Globomantics Notes', 'Course outline', 'Groceries'];
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
 test('shows the app title and the seed notes, newest first', async ({ page }) => {
-  await expect(page).toHaveTitle('Northstar Notes');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Northstar Notes');
+  await expect(page).toHaveTitle('Globomantics Notes');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Globomantics Notes');
   await expect(noteTitles(page)).toHaveText(SEED_TITLES);
   await expect(page.getByText('Select a note or create a new one.')).toBeVisible();
 });
@@ -41,7 +41,7 @@ test('saves edits, moves the note to the top, and keeps them after a reload', as
 
   await expect(noteTitles(page)).toHaveText([
     'Shopping list',
-    'Welcome to Northstar Notes',
+    'Welcome to Globomantics Notes',
     'Course outline',
   ]);
   expect(await storedTitles(page)).toContain('Shopping list');
@@ -92,7 +92,7 @@ test('shows an empty message after every note is deleted', async ({ page }) => {
 });
 
 test('recovers from bad saved data by showing the seed notes', async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem('northstar-notes', 'null'));
+  await page.evaluate(() => localStorage.setItem('globomantics-notes', 'null'));
   await page.reload();
 
   await expect(noteTitles(page)).toHaveText(SEED_TITLES);
