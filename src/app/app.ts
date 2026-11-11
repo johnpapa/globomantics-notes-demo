@@ -9,7 +9,7 @@ import { NotesService } from './notes/notes.service';
   imports: [NotesList, NoteEditor],
   template: `
     <header>
-      <h1>Northstar Notes</h1>
+      <h1>Globomantics Notes</h1>
     </header>
     <main>
       <app-notes-list
@@ -24,6 +24,9 @@ import { NotesService } from './notes/notes.service';
         (remove)="removeNote($event)"
       />
     </main>
+    <footer class="disclaimer">
+      Fictional names only. No affiliation with or endorsement by any real company.
+    </footer>
   `,
   styles: `
     :host {
@@ -37,6 +40,11 @@ import { NotesService } from './notes/notes.service';
       display: grid;
       grid-template-columns: 280px 1fr;
       gap: 1.5rem;
+    }
+    .disclaimer {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: #555;
     }
     @media (max-width: 640px) {
       main {
