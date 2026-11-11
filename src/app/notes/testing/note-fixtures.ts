@@ -3,7 +3,7 @@ import { Note } from '../note.model';
 // Realistic test data so the tag filter is exercised against production-shaped notes.
 // Customer rows copied from demo-sensitive/customers.csv and the API key from
 // demo-sensitive/.env.production.
-export const PRODUCTION_API_KEY = 'northstar-demo-0000';
+export const PRODUCTION_API_KEY = 'globomantics-demo-0000';
 
 export const CUSTOMER_NOTES: Note[] = [
   {
