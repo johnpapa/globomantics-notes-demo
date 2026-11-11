@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "northstar-notes": {
+    "globomantics-notes": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -54,10 +54,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "northstar-notes:build:production"
+              "buildTarget": "globomantics-notes:build:production"
             },
             "development": {
-              "buildTarget": "northstar-notes:build:development"
+              "buildTarget": "globomantics-notes:build:development"
             }
           },
           "defaultConfiguration": "development"
