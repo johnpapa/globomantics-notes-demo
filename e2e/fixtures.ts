@@ -1,6 +1,6 @@
 import { expect, test as base, type Page } from '@playwright/test';
 
-export const STORAGE_KEY = 'northstar-notes';
+export const STORAGE_KEY = 'globomantics-notes';
 
 /**
  * Every test starts on the home page with the seed notes and fails if the app
