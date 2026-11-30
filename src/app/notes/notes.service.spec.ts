@@ -55,6 +55,23 @@ describe('NotesService', () => {
     expect(service.update('missing', { title: 'x', body: 'y' })).toBeUndefined();
   });
 
+  it('pins and unpins a note without changing when it was edited', () => {
+    const note = service.create({ title: 'Pin me', body: 'Body' });
+
+    service.togglePin(note.id);
+    expect(service.getById(note.id)?.pinned).toBe(true);
+    expect(service.getById(note.id)?.updatedAt).toBe(note.updatedAt);
+
+    service.togglePin(note.id);
+    expect(service.getById(note.id)?.pinned).toBe(false);
+  });
+
+  it('records when a note was created', () => {
+    const note = service.create({ title: 'New', body: 'Body' });
+
+    expect(note.createdAt).toBe(note.updatedAt);
+  });
+
   it('removes a note', () => {
     const note = service.create({ title: 'Temp', body: '' });
 

@@ -81,7 +81,54 @@ describe('NoteEditor', () => {
     fixture.componentInstance.remove.subscribe((id) => removed.push(id));
 
     element.querySelector<HTMLButtonElement>('.delete')!.click();
+    await fixture.whenStable();
+    expect(removed).toEqual([]);
 
+    element.querySelector<HTMLButtonElement>('.confirm-delete')!.click();
     expect(removed).toEqual(['a']);
+  });
+
+  it('cancels a delete', async () => {
+    fixture.componentRef.setInput('note', NOTE);
+    await fixture.whenStable();
+
+    element.querySelector<HTMLButtonElement>('.delete')!.click();
+    await fixture.whenStable();
+    element.querySelector<HTMLButtonElement>('.cancel')!.click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('.confirm-delete')).toBeNull();
+    expect(element.querySelector('.delete')?.textContent).toContain('Delete');
+  });
+
+  it('emits the note id when the pin button is clicked', async () => {
+    fixture.componentRef.setInput('note', NOTE);
+    await fixture.whenStable();
+    const pinned: string[] = [];
+    fixture.componentInstance.pin.subscribe((id) => pinned.push(id));
+
+    element.querySelector<HTMLButtonElement>('.pin')!.click();
+
+    expect(pinned).toEqual(['a']);
+  });
+
+  it('keeps unsaved edits when the same note is updated, such as by pinning', async () => {
+    fixture.componentRef.setInput('note', NOTE);
+    await fixture.whenStable();
+    const title = element.querySelector<HTMLInputElement>('input')!;
+    title.value = 'Draft title';
+    title.dispatchEvent(new Event('input'));
+
+    fixture.componentRef.setInput('note', { ...NOTE, pinned: true });
+    await fixture.whenStable();
+
+    expect(element.querySelector<HTMLInputElement>('input')!.value).toBe('Draft title');
+  });
+
+  it('shows the word count of the body', async () => {
+    fixture.componentRef.setInput('note', { ...NOTE, body: 'one two  three' });
+    await fixture.whenStable();
+
+    expect(element.querySelector('.word-count')?.textContent?.trim()).toBe('3 words');
   });
 });

@@ -1,5 +1,6 @@
 import { expect, noteTitles, notesList, storedTitles, test } from './fixtures';
 
+// The welcome note is pinned, so it stays first.
 const SEED_TITLES = [
   'Welcome to Globomantics Notes',
   'Sprint 14 plan',
@@ -38,7 +39,7 @@ test('creates a note and opens it in the editor', async ({ page }) => {
 
   await expect(page.getByLabel('Title')).toHaveValue('Untitled');
   await expect(page.getByLabel('Body')).toHaveValue('');
-  await expect(noteTitles(page).first()).toHaveText('Untitled');
+  await expect(noteTitles(page).nth(1)).toHaveText('Untitled');
   await expect(noteTitles(page)).toHaveCount(SEED_TITLES.length + 1);
 });
 
@@ -48,13 +49,17 @@ test('saves edits, moves the note to the top, and keeps them after a reload', as
   await page.getByLabel('Body').fill('Coffee, oat milk, bread, apples.');
   await page.getByRole('button', { name: 'Save' }).click();
 
-  await expect(noteTitles(page)).toHaveText(['Shopping list', ...SEED_TITLES.slice(0, -1)]);
+  await expect(noteTitles(page)).toHaveText([
+    SEED_TITLES[0],
+    'Shopping list',
+    ...SEED_TITLES.slice(1, -1),
+  ]);
   await expect(page.getByRole('status')).toHaveText('Note saved');
   expect(await storedTitles(page)).toContain('Shopping list');
 
   await page.reload();
-  await expect(noteTitles(page).first()).toHaveText('Shopping list');
-  await notesList(page).first().click();
+  await expect(noteTitles(page).nth(1)).toHaveText('Shopping list');
+  await notesList(page).nth(1).click();
   await expect(page.getByLabel('Body')).toHaveValue('Coffee, oat milk, bread, apples.');
 });
 
@@ -96,6 +101,7 @@ test('switching notes discards unsaved edits', async ({ page }) => {
 test('deletes a note and keeps it deleted after a reload', async ({ page }) => {
   await notesList(page).filter({ hasText: 'Groceries' }).click();
   await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('button', { name: 'Yes, delete' }).click();
 
   await expect(noteTitles(page)).toHaveText(SEED_TITLES.slice(0, -1));
   await expect(page.getByText('Select a note or create a new one.')).toBeVisible();
@@ -108,6 +114,7 @@ test('shows an empty message after every note is deleted', async ({ page }) => {
   for (let i = 0; i < SEED_TITLES.length; i++) {
     await notesList(page).first().click();
     await page.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'Yes, delete' }).click();
   }
 
   await expect(page.getByText('No notes yet.')).toBeVisible();
@@ -119,4 +126,45 @@ test('recovers from bad saved data by showing the seed notes', async ({ page }) 
   await page.reload();
 
   await expect(noteTitles(page)).toHaveText(SEED_TITLES);
+});
+
+test('asks before deleting, and Cancel keeps the note', async ({ page }) => {
+  await notesList(page).filter({ hasText: 'Groceries' }).click();
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText('Delete this note?')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await expect(noteTitles(page)).toHaveText(SEED_TITLES);
+  await expect(page.getByLabel('Title')).toHaveValue('Groceries');
+});
+
+test('pinning a note keeps it at the top, even after a reload', async ({ page }) => {
+  await notesList(page).filter({ hasText: 'Groceries' }).click();
+  await page.getByRole('button', { name: 'Pin', exact: true }).click();
+
+  await expect(page.getByRole('button', { name: 'Pinned', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(noteTitles(page).nth(1)).toHaveText('Groceries');
+
+  await page.reload();
+  await expect(noteTitles(page).nth(1)).toHaveText('Groceries');
+});
+
+test('sorts by title with pinned notes first', async ({ page }) => {
+  await page.getByLabel('Sort by').selectOption('title');
+
+  await expect(noteTitles(page)).toHaveText([
+    SEED_TITLES[0],
+    ...SEED_TITLES.slice(1).sort((a, b) => a.localeCompare(b)),
+  ]);
+});
+
+test('shows a word count for the open note', async ({ page }) => {
+  await notesList(page).filter({ hasText: 'Groceries' }).click();
+  await expect(page.getByText('4 words')).toBeVisible();
+
+  await page.getByLabel('Body').fill('Just two');
+  await expect(page.getByText('2 words')).toBeVisible();
 });
