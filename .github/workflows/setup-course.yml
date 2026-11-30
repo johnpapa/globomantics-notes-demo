@@ -1,7 +1,8 @@
 name: Set up course
 
 # Run this once in your own copy of the repo (Actions tab > Set up course > Run workflow).
-# It creates the course's starting issue. Running it again does nothing if the issue exists.
+# It creates the course's starting issue and assigns it to you, so it shows under
+# Issues > Assigned to me in the Copilot app. Running it again doesn't create a second copy.
 
 on:
   workflow_dispatch:
@@ -16,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Create the tag filtering issue (once)
+      - name: Create the tag filtering issue (once) and assign it to you
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -26,10 +27,11 @@ jobs:
           existing=$(gh api --paginate "repos/$REPO/issues?state=all&per_page=100" \
             --jq ".[] | select(.pull_request == null) | select(.title == env.TITLE) | .number" | head -n 1)
           if [ -n "$existing" ]; then
-            echo "Issue already exists: #$existing. Nothing to do."
             number="$existing"
+            gh issue edit "$number" --repo "$REPO" --add-assignee "$GITHUB_ACTOR"
+            echo "Issue already exists: #$number. Assigned it to $GITHUB_ACTOR."
           else
-            url=$(gh issue create --repo "$REPO" --title "$TITLE" --body-file .github/course/issue-1.md)
+            url=$(gh issue create --repo "$REPO" --title "$TITLE" --body-file .github/course/issue-1.md --assignee "$GITHUB_ACTOR")
             number="${url##*/}"
             echo "Created issue #$number: $url"
           fi
