@@ -55,9 +55,9 @@ rule to public repos. All the data in it is fake.
 
 ## 2. Clone it (person or agent)
 
-- **In the Copilot app:** In the left sidebar, click **+** next to **Sessions**. Under
-  **Start session in**, choose **Clone repository** and pick
-  `<you>/globomantics-notes-demo`. Then open Terminal in the folder it cloned to.
+- **In the Copilot app:** In the left sidebar, click **+** next to **Sessions**. The
+  menu shows **Add from GitHub**, **Add from URL**, and **Add local folder or
+  repository**. Choose **Add from GitHub** and pick `<you>/globomantics-notes-demo`. Then open Terminal in the folder it cloned to.
 - **Command:**
 
   ```bash
@@ -131,7 +131,9 @@ the course, or stop it with Ctrl+C.
 
 1. **Mode and tool permissions:** In any session, click the mode button at the bottom left
    of the prompt box. Under **Mode**, pick **Interactive**. Hover **Tool permissions** and
-   pick **Always ask**.
+   pick **Always ask**. (The same default is in **Settings** > **Sessions** > **Tool
+   permissions**, where it's called **Ask every time**.) A new session starts in the mode
+   of the last session you started, so check the mode each time.
 2. **Sandbox:** Click the gear at the bottom left (**Settings**). Under **Repositories**,
    click **globomantics-notes-demo**, then scroll to **Sandbox**. Set **Sandbox new
    sessions** off and leave the **Denied** list empty. Turn on **Outbound internet**,
