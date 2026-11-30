@@ -76,11 +76,12 @@ export class NotesService {
     return this.notesSignal().find((note) => note.id === id);
   }
 
+  /** Creates a note. A new note may start with a blank title; the editor asks for one. */
   create(draft: NoteDraft): Note {
     const now = new Date().toISOString();
     const note: Note = {
       id: crypto.randomUUID(),
-      title: draft.title.trim() || 'Untitled',
+      title: draft.title.trim(),
       body: draft.body,
       updatedAt: now,
       createdAt: now,
