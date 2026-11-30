@@ -4,6 +4,10 @@ A small Angular 22 note-taking app used as the demo for the Pluralsight course
 **Applying Governance and Security in GitHub Copilot**. Everything in this repo
 is fabricated: no real credentials, customer data, or production code.
 
+> **Taking the course? Start with [SETUP.md](SETUP.md).** It's a 10-minute checklist that
+> sets up your own copy so you can follow every clip. Do it by hand, or hand it to your AI
+> agent.
+
 Globomantics is Pluralsight's fictional company. Fictional names only. No
 affiliation with or endorsement by any real company.
 
@@ -25,8 +29,8 @@ To follow the course you need:
 - **A GitHub account** with access to this repository, to read and comment on issues.
 - Optional: Chromium for the end-to-end tests (`npx playwright install chromium`).
 
-Clone the repository from the Copilot app (**+** next to **Sessions**, then
-**Clone repository**) or with `git clone`, then run the install step below.
+[SETUP.md](SETUP.md) walks through creating your copy, cloning it, and the Copilot app
+settings the course starts from.
 
 ## Install
 
@@ -86,4 +90,7 @@ npm run build
 | `demo-sensitive/`                          | Fake secrets and customer data for the sandbox demo (see its README)                         |
 | `.github/copilot-instructions.md`          | Repo guidance for Copilot. It is a request, not an enforced rule                             |
 | `e2e/`                                     | Playwright end-to-end tests                                                                  |
+| `SETUP.md`                                 | Set up your own copy for the course (for people and AI agents)                               |
+| `.github/workflows/setup-course.yml`       | One-click workflow that creates the course issue in your copy                                |
+| `.github/course/`                          | The course issue text and the branch rule that SETUP.md uses                                 |
 | `.github/workflows/ci.yml`                 | Runs unit tests and a build (`build-and-test`) and Playwright tests (`e2e`) on pull requests |

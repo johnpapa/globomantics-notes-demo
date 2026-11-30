@@ -1,0 +1,39 @@
+name: Set up course
+
+# Run this once in your own copy of the repo (Actions tab > Set up course > Run workflow).
+# It creates the course's starting issue. Running it again does nothing if the issue exists.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Create the tag filtering issue (once)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TITLE: Add tag-based filtering to the notes list
+        run: |
+          set -euo pipefail
+          existing=$(gh api --paginate "repos/$REPO/issues?state=all&per_page=100" \
+            --jq ".[] | select(.pull_request == null) | select(.title == env.TITLE) | .number" | head -n 1)
+          if [ -n "$existing" ]; then
+            echo "Issue already exists: #$existing. Nothing to do."
+            number="$existing"
+          else
+            url=$(gh issue create --repo "$REPO" --title "$TITLE" --body-file .github/course/issue-1.md)
+            number="${url##*/}"
+            echo "Created issue #$number: $url"
+          fi
+          if [ "$number" != "1" ]; then
+            echo "::warning::The course calls this issue #1, but in this repo it is #$number. Use #$number wherever the course says #1."
+          fi
+          echo "### Course issue: #$number" >> "$GITHUB_STEP_SUMMARY"
