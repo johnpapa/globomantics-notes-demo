@@ -12,8 +12,21 @@ no backend. Notes do not have tags yet; tag filtering is added live in the cours
 
 ## Prerequisites
 
-- Node.js 22.22.3 or later, or 24.15.0 or later (required by Angular CLI 22)
-- npm 10 or later
+To follow the course you need:
+
+- **GitHub Copilot app** for macOS (or Windows), signed in with a GitHub account that has
+  a Copilot plan (any plan works).
+- **Git**. On a Mac, run `git --version`; if macOS offers to install the command line
+  developer tools, accept.
+- **Node.js 22.22.3 or later, or 24.15.0 or later** (required by Angular CLI 22), with
+  npm 10 or later. Check with `node -v`.
+- **Docker Desktop, installed and running.** The GitHub MCP server used in the course
+  runs in a Docker container, so it can't connect while Docker is stopped.
+- **A GitHub account** with access to this repository, to read and comment on issues.
+- Optional: Chromium for the end-to-end tests (`npx playwright install chromium`).
+
+Clone the repository from the Copilot app (**+** next to **Sessions**, then
+**Clone repository**) or with `git clone`, then run the install step below.
 
 ## Install
 
