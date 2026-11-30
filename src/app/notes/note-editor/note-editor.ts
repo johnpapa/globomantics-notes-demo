@@ -13,12 +13,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { ConfirmDialog } from '../../confirm-dialog/confirm-dialog';
 import { relativeTime } from '../relative-time';
 import { Note, NoteDraft } from '../note.model';
 
 @Component({
   selector: 'app-note-editor',
-  imports: [DatePipe],
+  imports: [DatePipe, ConfirmDialog],
   template: `
     @if (note(); as current) {
       <form (submit)="onSave($event)" novalidate>
@@ -37,6 +38,27 @@ import { Note, NoteDraft } from '../note.model';
               <path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z" />
             </svg>
             {{ current.pinned ? 'Pinned' : 'Pin' }}
+          </button>
+          <button
+            type="button"
+            class="trash"
+            aria-label="Delete note"
+            title="Delete note"
+            (click)="confirmingDelete.set(true)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+            </svg>
           </button>
         </div>
         <label>
@@ -78,23 +100,17 @@ import { Note, NoteDraft } from '../note.model';
           <span class="word-count"
             >{{ wordCount() }} {{ wordCount() === 1 ? 'word' : 'words' }}</span
           >
-          @if (confirmingDelete()) {
-            <span class="confirm" role="group" aria-label="Confirm delete">
-              <span class="confirm-text">Delete this note?</span>
-              <button type="button" class="cancel" (click)="confirmingDelete.set(false)">
-                Cancel
-              </button>
-              <button type="button" class="delete confirm-delete" (click)="remove.emit(current.id)">
-                Yes, delete
-              </button>
-            </span>
-          } @else {
-            <button type="button" class="delete" (click)="confirmingDelete.set(true)">
-              Delete
-            </button>
-          }
         </div>
       </form>
+      @if (confirmingDelete()) {
+        <app-confirm-dialog
+          heading="Delete this note?"
+          [detail]="'“' + (current.title || 'Untitled') + '” will be removed.'"
+          confirmLabel="Delete"
+          (confirmed)="remove.emit(current.id)"
+          (cancelled)="confirmingDelete.set(false)"
+        />
+      }
     } @else {
       <div class="empty">
         <span class="empty-icon" aria-hidden="true">
@@ -135,11 +151,11 @@ import { Note, NoteDraft } from '../note.model';
     .topbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
+      gap: 0.5rem;
       margin-bottom: -0.25rem;
     }
     .pin {
+      margin-left: auto;
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
@@ -168,6 +184,26 @@ import { Note, NoteDraft } from '../note.model';
     .pin.on svg {
       animation: pop 0.3s ease-out;
     }
+    .trash {
+      display: inline-grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+    .trash:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .trash:focus-visible,
     .pin:focus-visible {
       outline: none;
       box-shadow: 0 0 0 3px var(--accent-ring);
@@ -182,34 +218,7 @@ import { Note, NoteDraft } from '../note.model';
       margin-left: auto;
       font-size: 0.85rem;
       color: var(--muted);
-    }
-    .confirm {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      animation: fade-in 0.2s ease-out;
-    }
-    .confirm-text {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--danger);
-    }
-    .cancel {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-    }
-    .cancel:hover {
-      background: #f3f6fb;
-    }
-    .actions .confirm-delete {
-      margin-left: 0;
-      border-color: var(--danger);
-      background: var(--danger);
-      color: #fff;
-    }
-    .actions .confirm-delete:hover {
-      background: #a93226;
+      white-space: nowrap;
     }
     .meta {
       display: inline-flex;
@@ -314,6 +323,7 @@ import { Note, NoteDraft } from '../note.model';
     }
     .actions {
       display: flex;
+      align-items: center;
       gap: 0.75rem;
       padding-top: 0.25rem;
     }
@@ -350,14 +360,6 @@ import { Note, NoteDraft } from '../note.model';
       background: #cbd7ec;
       box-shadow: none;
       cursor: not-allowed;
-    }
-    .delete {
-      border: 1px solid #f1c9c4;
-      background: var(--surface);
-      color: var(--danger);
-    }
-    .delete:hover {
-      background: var(--danger-soft);
     }
     .empty {
       display: flex;
@@ -403,7 +405,6 @@ import { Note, NoteDraft } from '../note.model';
     @media (prefers-reduced-motion: reduce) {
       form,
       .empty,
-      .confirm,
       .pin.on svg {
         animation: none;
       }

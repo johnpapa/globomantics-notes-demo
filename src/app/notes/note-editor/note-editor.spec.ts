@@ -85,25 +85,27 @@ describe('NoteEditor', () => {
     const removed: string[] = [];
     fixture.componentInstance.remove.subscribe((id) => removed.push(id));
 
-    element.querySelector<HTMLButtonElement>('.delete')!.click();
+    element.querySelector<HTMLButtonElement>('.trash')!.click();
     await fixture.whenStable();
     expect(removed).toEqual([]);
 
-    element.querySelector<HTMLButtonElement>('.confirm-delete')!.click();
+    element.querySelector<HTMLButtonElement>('dialog .confirm')!.click();
     expect(removed).toEqual(['a']);
   });
 
   it('cancels a delete', async () => {
     fixture.componentRef.setInput('note', NOTE);
     await fixture.whenStable();
+    const removed: string[] = [];
+    fixture.componentInstance.remove.subscribe((id) => removed.push(id));
 
-    element.querySelector<HTMLButtonElement>('.delete')!.click();
+    element.querySelector<HTMLButtonElement>('.trash')!.click();
     await fixture.whenStable();
-    element.querySelector<HTMLButtonElement>('.cancel')!.click();
+    element.querySelector<HTMLButtonElement>('dialog .cancel')!.click();
     await fixture.whenStable();
 
-    expect(element.querySelector('.confirm-delete')).toBeNull();
-    expect(element.querySelector('.delete')?.textContent).toContain('Delete');
+    expect(removed).toEqual([]);
+    expect(element.querySelector('dialog')).toBeNull();
   });
 
   it('emits the note id when the pin button is clicked', async () => {
