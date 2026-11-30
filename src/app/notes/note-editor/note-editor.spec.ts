@@ -47,6 +47,33 @@ describe('NoteEditor', () => {
     expect(saved).toEqual([{ title: 'Renamed', body: 'Alpha' }]);
   });
 
+  it('disables save and shows a message when the title is blank', async () => {
+    fixture.componentRef.setInput('note', NOTE);
+    await fixture.whenStable();
+    const saved: NoteDraft[] = [];
+    fixture.componentInstance.save.subscribe((draft) => saved.push(draft));
+
+    const title = element.querySelector<HTMLInputElement>('input')!;
+    title.value = '   ';
+    title.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    const submit = element.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    expect(submit.disabled).toBe(true);
+    expect(element.querySelector('#title-error')?.textContent).toContain('Title is required.');
+    element.querySelector('form')!.dispatchEvent(new Event('submit'));
+    expect(saved).toEqual([]);
+  });
+
+  it('disables save and shows a message when the body is blank', async () => {
+    fixture.componentRef.setInput('note', { ...NOTE, body: '' });
+    await fixture.whenStable();
+
+    expect(element.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+    expect(element.querySelector('#body-error')?.textContent).toContain('Body is required.');
+    expect(element.querySelector('#title-error')).toBeNull();
+  });
+
   it('emits the note id on delete', async () => {
     fixture.componentRef.setInput('note', NOTE);
     await fixture.whenStable();
