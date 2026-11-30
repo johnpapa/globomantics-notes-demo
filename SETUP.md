@@ -11,6 +11,23 @@ to do them.
 
 Fictional names only. No affiliation with or endorsement by any real company.
 
+## What you need
+
+Install these before you start:
+
+- **A GitHub account with a Copilot plan** (any plan works). You use it to read and
+  comment on issues in your copy of this repo.
+- **GitHub Copilot app** for macOS (or Windows), signed in with that account.
+- **Git.** On a Mac, run `git --version`; if macOS offers to install the command line
+  developer tools, accept.
+- **Node.js 22.22.3 or later, or 24.15.0 or later** (required by Angular CLI 22), with
+  npm 10 or later. Check with `node -v`.
+- **Docker Desktop, installed and running.** The GitHub MCP server used in the course
+  runs in a Docker container, so it can't connect while Docker is stopped.
+- **GitHub CLI** (`gh`), signed in (`gh auth status`), only if you or your agent use the
+  commands below. The by-hand steps don't need it.
+- Optional: Chromium for the end-to-end tests (`npx playwright install chromium`, step 5).
+
 ## For AI agents
 
 If a person asked you to run this setup:
@@ -27,14 +44,6 @@ If a person asked you to run this setup:
   checklist, word for word.
 - When you're done, show the person the final checklist at the end of this file with each
   item marked done or not.
-
-## What you need
-
-- A GitHub account with a Copilot plan (any plan works), and the GitHub CLI signed in
-  (`gh auth status`) if you use the commands below.
-- The **GitHub Copilot app** for macOS or Windows, signed in with that account.
-- **Git**, **Node.js 22.22.3 or later, or 24.15.0 or later** (with npm 10 or later), and
-  **Docker Desktop**.
 
 ## 1. Create your own copy, with all branches
 
