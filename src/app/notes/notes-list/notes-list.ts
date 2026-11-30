@@ -23,6 +23,7 @@ import { Note } from '../note.model';
               [attr.aria-current]="note.id === selectedId() ? 'true' : null"
               (click)="select.emit(note.id)"
             >
+              <span class="avatar" aria-hidden="true">{{ note.title.charAt(0) }}</span>
               <span class="title">{{ note.title }}</span>
               <span class="preview">{{ note.body }}</span>
             </button>
@@ -33,50 +34,61 @@ import { Note } from '../note.model';
   `,
   styles: `
     :host {
-      padding: 1.25rem 1rem;
+      padding: 1.5rem 1.1rem;
     }
     .list-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 0.25rem;
-      margin-bottom: 1rem;
+      padding: 0 0.35rem;
+      margin-bottom: 1.1rem;
     }
     h2 {
       display: flex;
       align-items: center;
       gap: 0.5rem;
       margin: 0;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 700;
+      letter-spacing: -0.01em;
     }
     .count {
-      padding: 0 0.5rem;
+      min-width: 1.5rem;
+      padding: 0 0.45rem;
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
       font-size: 0.8rem;
-      font-weight: 600;
+      font-weight: 700;
       line-height: 1.6;
+      text-align: center;
     }
     .list-header button {
-      padding: 0.5rem 1rem;
+      padding: 0.55rem 1.05rem;
       border: 0;
-      border-radius: 8px;
-      background: var(--accent);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #3b82f6, var(--accent));
       color: #fff;
       font-size: 0.95rem;
       font-weight: 600;
-      box-shadow: 0 1px 2px rgb(37 99 235 / 30%);
+      box-shadow:
+        0 4px 12px rgb(37 99 235 / 28%),
+        inset 0 1px 0 rgb(255 255 255 / 25%);
       cursor: pointer;
+      transition:
+        box-shadow 0.15s ease,
+        filter 0.15s ease;
+    }
+    .list-header button:hover {
+      filter: brightness(1.06);
+      box-shadow:
+        0 6px 16px rgb(37 99 235 / 36%),
+        inset 0 1px 0 rgb(255 255 255 / 25%);
     }
     .list-header button:focus-visible,
     .note:focus-visible {
       outline: none;
       box-shadow: 0 0 0 3px var(--accent-ring);
-    }
-    .list-header button:hover {
-      background: var(--accent-hover);
     }
     ul {
       list-style: none;
@@ -84,35 +96,72 @@ import { Note } from '../note.model';
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 0.35rem;
     }
     .note {
-      display: block;
+      display: grid;
+      grid-template-columns: 2.5rem 1fr;
+      column-gap: 0.8rem;
+      align-items: start;
       width: 100%;
       text-align: left;
-      padding: 0.75rem 0.9rem;
-      border: 0;
-      border-left: 3px solid transparent;
-      border-radius: 8px;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 12px;
       background: none;
       color: inherit;
       cursor: pointer;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
     }
     .note:hover {
-      background: #eef3fb;
+      background: rgb(255 255 255 / 75%);
+      border-color: var(--border);
     }
     .note.selected {
+      background: var(--surface);
+      border-color: #bfd3fb;
+      box-shadow:
+        0 4px 14px rgb(30 64 140 / 10%),
+        inset 3px 0 0 var(--accent);
+    }
+    .avatar {
+      grid-row: span 3;
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 10px;
       background: var(--accent-soft);
-      border-left-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+    }
+    .note.selected .avatar {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff;
+    }
+    .note > :not(.avatar) {
+      grid-column: 2;
+      min-width: 0;
     }
     .title {
       display: block;
       font-weight: 600;
       font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .preview {
       display: block;
-      margin-top: 0.15rem;
+      margin-top: 0.1rem;
       font-size: 0.9rem;
       color: var(--muted);
       white-space: nowrap;
@@ -120,7 +169,8 @@ import { Note } from '../note.model';
       text-overflow: ellipsis;
     }
     .empty {
-      padding: 0 0.25rem;
+      padding: 2rem 0.5rem;
+      text-align: center;
       color: var(--muted);
     }
   `,

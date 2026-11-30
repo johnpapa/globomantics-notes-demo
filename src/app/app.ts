@@ -9,8 +9,26 @@ import { NotesService } from './notes/notes.service';
   imports: [NotesList, NoteEditor],
   template: `
     <header>
-      <span class="logo" aria-hidden="true">G</span>
-      <h1>Globomantics Notes</h1>
+      <span class="logo" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 3h9l4 4v14H6z" />
+          <path d="M15 3v4h4" />
+          <path d="M9 12h7M9 16h5" />
+        </svg>
+      </span>
+      <div class="brand">
+        <h1>Globomantics Notes</h1>
+        <span class="tagline">Ideas, plans, and lists for the Globomantics team</span>
+      </div>
     </header>
     <main>
       <app-notes-list
@@ -32,55 +50,67 @@ import { NotesService } from './notes/notes.service';
   styles: `
     :host {
       display: block;
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 1.5rem 2rem 2rem;
+      padding: 1.75rem 2rem 2rem;
     }
     header {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
     }
     .logo {
       display: grid;
       place-items: center;
-      width: 2.25rem;
-      height: 2.25rem;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 2px 6px rgb(37 99 235 / 35%);
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 55%, #0ea5e9 100%);
+      box-shadow:
+        0 6px 16px rgb(37 99 235 / 35%),
+        inset 0 1px 0 rgb(255 255 255 / 35%);
       color: #fff;
-      font-weight: 700;
-      font-size: 1.15rem;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
     }
     h1 {
       margin: 0;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-size: 1.6rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      background: linear-gradient(90deg, #0f1f45, #1d4ed8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .tagline {
+      font-size: 0.9rem;
+      color: var(--muted);
     }
     main {
       display: grid;
-      grid-template-columns: 340px 1fr;
-      min-height: 560px;
+      grid-template-columns: 360px 1fr;
+      min-height: 580px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--accent);
-      border-radius: var(--radius);
+      border: 1px solid rgb(255 255 255 / 70%);
+      border-radius: 18px;
       box-shadow: var(--shadow);
       overflow: hidden;
     }
     app-notes-list {
       display: block;
-      background: var(--surface-muted);
+      background: linear-gradient(180deg, #f7faff, #f3f6fc);
       border-right: 1px solid var(--border);
     }
     app-note-editor {
       display: block;
     }
     .disclaimer {
-      margin-top: 1.25rem;
+      margin-top: 1.5rem;
       text-align: center;
       font-size: 0.85rem;
       color: var(--muted);

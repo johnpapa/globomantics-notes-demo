@@ -4,6 +4,8 @@ A small Angular 22 note-taking app used as the demo for the Pluralsight course
 **Applying Governance and Security in GitHub Copilot**. Everything in this repo
 is fabricated: no real credentials, customer data, or production code.
 
+![Globomantics Notes, with the notes list on the left and a note open in the editor](docs/screenshot.png)
+
 > **Taking the course? Start with [SETUP.md](SETUP.md).** It lists everything you need and
 > walks you through a 10-minute setup of your own copy, so you can follow every clip. Do it
 > by hand, or hand it to your AI agent.
