@@ -53,7 +53,7 @@ Use `npm run e2e:ui` to watch them run.
 
 ## Reset the demo data
 
-Notes are saved in the browser. To get the three starter notes back, open the
+Notes are saved in the browser. To get the eight starter notes back, open the
 browser's developer tools and run `localStorage.removeItem('globomantics-notes')`,
 then reload.
 

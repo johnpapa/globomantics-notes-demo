@@ -34,7 +34,7 @@ import { Note } from '../note.model';
   `,
   styles: `
     :host {
-      padding: 1.5rem 1.1rem;
+      padding: 1.4rem 1rem;
     }
     .list-header {
       display: flex;
@@ -90,22 +90,40 @@ import { Note } from '../note.model';
       outline: none;
       box-shadow: 0 0 0 3px var(--accent-ring);
     }
+    li {
+      animation: slide-in 0.3s ease-out;
+    }
+    @keyframes slide-in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      li {
+        animation: none;
+      }
+    }
     ul {
       list-style: none;
       margin: 0;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
+      gap: 0.2rem;
     }
     .note {
       display: grid;
-      grid-template-columns: 2.5rem 1fr;
-      column-gap: 0.8rem;
+      grid-template-columns: 2.25rem 1fr;
+      column-gap: 0.75rem;
       align-items: start;
       width: 100%;
       text-align: left;
-      padding: 0.8rem 0.9rem;
+      padding: 0.55rem 0.8rem;
       border: 1px solid transparent;
       border-radius: 12px;
       background: none;
@@ -131,9 +149,9 @@ import { Note } from '../note.model';
       grid-row: span 3;
       display: grid;
       place-items: center;
-      width: 2.5rem;
-      height: 2.5rem;
-      border-radius: 10px;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9px;
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 700;
