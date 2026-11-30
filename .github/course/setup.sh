@@ -3,6 +3,8 @@
 #
 # Run it from the root of your clone:   bash .github/course/setup.sh
 # Add --e2e to also run the Playwright end-to-end tests.
+# Add --reset to put your clone and your repo on GitHub back to the clean course
+# start first (see "Start over" in SETUP.md), then run the usual setup.
 #
 # It's safe to run more than once. It only adds what's missing, and it never
 # changes a branch rule that already exists. It needs git, Node, npm, and the
@@ -16,7 +18,14 @@ set -uo pipefail
 ISSUE_TITLE="Add tag-based filtering to the notes list"
 RULESET_NAME="Protect main"
 RUN_E2E=false
-[ "${1:-}" = "--e2e" ] && RUN_E2E=true
+RESET=false
+for arg in "$@"; do
+  case "$arg" in
+    --e2e) RUN_E2E=true ;;
+    --reset) RESET=true ;;
+    *) echo "Unknown option: $arg (use --e2e and/or --reset)"; exit 1 ;;
+  esac
+done
 
 problems=0
 ok()   { printf '  OK    %s\n' "$1"; }
@@ -50,6 +59,70 @@ origin_url=$(git remote get-url origin 2>/dev/null) || fail "This clone has no '
 repo=$(printf '%s' "$origin_url" | sed -E 's#^(https://[^/]+/|git@[^:]+:|ssh://git@[^/]+/)##; s#\.git$##')
 gh api "repos/$repo" >/dev/null 2>&1 || fail "Couldn't find $repo on GitHub. Is 'origin' your copy?"
 step "Repository: $repo"
+
+if $RESET; then
+  step "Start over (--reset)"
+  cat <<EOF
+  This puts everything back to the clean course start:
+    - On GitHub ($repo): closes open pull requests, deletes every branch
+      except main and feature/tag-filtering, and moves feature/tag-filtering
+      back to its original commit. main is never changed.
+    - In this clone: discards all uncommitted changes and untracked files,
+      deletes local branches except main and feature/tag-filtering, and
+      resets both of those to the clean commits.
+EOF
+  read -r -p "  Type yes to continue: " answer
+  [ "$answer" = "yes" ] || fail "Reset canceled. Nothing was changed."
+
+  git fetch --quiet --prune origin || fail "git fetch failed"
+  git rev-parse --verify --quiet origin/feature/tag-filtering >/dev/null \
+    || fail "Branch feature/tag-filtering is missing on GitHub. Create your copy again with 'Include all branches' turned on."
+  # The clean tip is the oldest commit on the branch whose subject is the course
+  # issue title. Commits made during the course come after it.
+  clean_tip=$(git log --reverse --format='%H%x09%s' origin/feature/tag-filtering \
+    | awk -F '\t' -v t="$ISSUE_TITLE" '$2 == t { print $1; exit }')
+  [ -n "$clean_tip" ] || fail "Couldn't find the original '$ISSUE_TITLE' commit on feature/tag-filtering."
+
+  for n in $(gh api "repos/$repo/pulls?state=open&per_page=100" --jq '.[].number'); do
+    if gh api -X PATCH "repos/$repo/pulls/$n" -f state=closed >/dev/null 2>&1; then
+      ok "Closed pull request #$n"
+    else
+      warn "Couldn't close pull request #$n. Close it on github.com."
+    fi
+  done
+  for b in $(gh api "repos/$repo/branches?per_page=100" --jq '.[].name'); do
+    case "$b" in
+      main|feature/tag-filtering) ;;
+      *) if gh api -X DELETE "repos/$repo/git/refs/heads/$b" >/dev/null 2>&1; then
+           ok "Deleted branch $b on GitHub"
+         else
+           warn "Couldn't delete branch $b on GitHub. Delete it on github.com."
+         fi ;;
+    esac
+  done
+  if [ "$(git rev-parse origin/feature/tag-filtering)" = "$clean_tip" ]; then
+    ok "feature/tag-filtering on GitHub is already clean"
+  elif git push --quiet --force origin "$clean_tip:refs/heads/feature/tag-filtering"; then
+    ok "Moved feature/tag-filtering on GitHub back to its original commit"
+  else
+    warn "Couldn't reset feature/tag-filtering on GitHub."
+  fi
+
+  git reset --quiet --hard && git clean -fdq \
+    && ok "Discarded uncommitted changes and untracked files" \
+    || warn "Couldn't discard local changes"
+  git checkout --quiet -B main origin/main && ok "Local main matches GitHub" || warn "Couldn't reset local main"
+  for b in $(git for-each-ref --format='%(refname:short)' refs/heads); do
+    case "$b" in
+      main) ;;
+      feature/tag-filtering) git branch --quiet -f "$b" "$clean_tip" && ok "Local feature/tag-filtering reset" ;;
+      *) git branch --quiet -D "$b" && ok "Deleted local branch $b" ;;
+    esac
+  done
+  git branch --quiet --set-upstream-to=origin/main main 2>/dev/null
+  git fetch --quiet --prune origin
+  echo "  Now running the usual setup checks."
+fi
 
 has_issues=$(gh api "repos/$repo" --jq .has_issues)
 if [ "$has_issues" = "true" ]; then
@@ -145,6 +218,15 @@ if [ "$problems" -eq 0 ]; then
   echo "Done. Everything the script can set up is ready."
 else
   echo "Done, with $problems warning(s) above. Fix those, then run this again."
+fi
+if $RESET; then
+  cat <<'EOF'
+
+The script can't reset these. Do them in the Copilot app and the browser:
+  [ ] Delete old sessions: right-click each in the sidebar, then Delete
+  [ ] Tool permissions back on Always ask, and the Sandbox settings below
+  [ ] In the running app, click Reset sample notes, then Reset
+EOF
 fi
 cat <<'EOF'
 
