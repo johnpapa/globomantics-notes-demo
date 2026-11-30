@@ -111,6 +111,7 @@ import { Note, NoteDraft } from '../note.model';
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
+      height: 100%;
       animation: fade-in 0.25s ease-out;
     }
     .topbar {
@@ -244,8 +245,13 @@ import { Note, NoteDraft } from '../note.model';
       font-weight: 650;
       letter-spacing: -0.01em;
     }
+    label:has(textarea) {
+      flex: 1;
+      min-height: 9rem;
+    }
     textarea {
-      resize: vertical;
+      flex: 1;
+      resize: none;
     }
     input:hover,
     textarea:hover {
