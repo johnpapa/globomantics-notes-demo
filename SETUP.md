@@ -138,6 +138,9 @@ the course, or stop it with Ctrl+C.
    **Local network**, **Git credentials**, and **GitHub CLI credentials**.
 3. **Computer use:** In **Settings**, open **Computer Use** and turn off **Enable Computer
    Use** and **Enable Browser Use**.
+4. **Sessions:** When you start a session for the course, pick **globomantics-notes-demo**,
+   leave **This computer**, and change **New worktree** (below the prompt box) to **Current
+   checkout**. The course's sandbox settings and branches assume you work in your clone.
 
 The course turns some of these on and off on purpose. Starting from these values means
 what you see matches the videos.
