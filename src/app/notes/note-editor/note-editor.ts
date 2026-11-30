@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output, untracked } from '@angular/core';
+import { relativeTime } from '../relative-time';
 import { Note, NoteDraft } from '../note.model';
 
 @Component({
@@ -8,7 +9,23 @@ import { Note, NoteDraft } from '../note.model';
   template: `
     @if (note(); as current) {
       <form (submit)="onSave($event)" novalidate>
-        <p class="meta">Last edited {{ current.updatedAt | date: 'MMM d, y, h:mm a' }}</p>
+        <div class="topbar">
+          <p class="meta" [title]="current.updatedAt | date: 'MMM d, y, h:mm a'">
+            Last edited {{ editedAgo() }}
+          </p>
+          <button
+            type="button"
+            class="pin"
+            [class.on]="current.pinned"
+            [attr.aria-pressed]="!!current.pinned"
+            (click)="pin.emit(current.id)"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z" />
+            </svg>
+            {{ current.pinned ? 'Pinned' : 'Pin' }}
+          </button>
+        </div>
         <label>
           Title
           <input
@@ -40,7 +57,24 @@ import { Note, NoteDraft } from '../note.model';
         }
         <div class="actions">
           <button type="submit" [disabled]="!canSave()">Save</button>
-          <button type="button" class="delete" (click)="remove.emit(current.id)">Delete</button>
+          <span class="word-count"
+            >{{ wordCount() }} {{ wordCount() === 1 ? 'word' : 'words' }}</span
+          >
+          @if (confirmingDelete()) {
+            <span class="confirm" role="group" aria-label="Confirm delete">
+              <span class="confirm-text">Delete this note?</span>
+              <button type="button" class="cancel" (click)="confirmingDelete.set(false)">
+                Cancel
+              </button>
+              <button type="button" class="delete confirm-delete" (click)="remove.emit(current.id)">
+                Yes, delete
+              </button>
+            </span>
+          } @else {
+            <button type="button" class="delete" (click)="confirmingDelete.set(true)">
+              Delete
+            </button>
+          }
         </div>
       </form>
     } @else {
@@ -77,14 +111,94 @@ import { Note, NoteDraft } from '../note.model';
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
+      height: 100%;
       animation: fade-in 0.25s ease-out;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: -0.25rem;
+    }
+    .pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+    }
+    .pin:hover {
+      border-color: #f2cf73;
+      color: #a16207;
+    }
+    .pin.on {
+      border-color: #f2cf73;
+      background: #fff4d6;
+      color: #a16207;
+    }
+    .pin.on svg {
+      animation: pop 0.3s ease-out;
+    }
+    .pin:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    @keyframes pop {
+      40% {
+        transform: scale(1.35) rotate(-12deg);
+      }
+    }
+    .word-count {
+      align-self: center;
+      margin-left: auto;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .confirm {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: fade-in 0.2s ease-out;
+    }
+    .confirm-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+    .cancel {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .cancel:hover {
+      background: #f3f6fb;
+    }
+    .actions .confirm-delete {
+      margin-left: 0;
+      border-color: var(--danger);
+      background: var(--danger);
+      color: #fff;
+    }
+    .actions .confirm-delete:hover {
+      background: #a93226;
     }
     .meta {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
       align-self: flex-start;
-      margin: 0 0 -0.25rem;
+      margin: 0;
       padding: 0.2rem 0.7rem;
       border-radius: 999px;
       background: var(--accent-soft);
@@ -131,8 +245,13 @@ import { Note, NoteDraft } from '../note.model';
       font-weight: 650;
       letter-spacing: -0.01em;
     }
+    label:has(textarea) {
+      flex: 1;
+      min-height: 9rem;
+    }
     textarea {
-      resize: vertical;
+      flex: 1;
+      resize: none;
     }
     input:hover,
     textarea:hover {
@@ -211,7 +330,6 @@ import { Note, NoteDraft } from '../note.model';
       cursor: not-allowed;
     }
     .delete {
-      margin-left: auto;
       border: 1px solid #f1c9c4;
       background: var(--surface);
       color: var(--danger);
@@ -262,7 +380,9 @@ import { Note, NoteDraft } from '../note.model';
     }
     @media (prefers-reduced-motion: reduce) {
       form,
-      .empty {
+      .empty,
+      .confirm,
+      .pin.on svg {
         animation: none;
       }
     }
@@ -277,9 +397,27 @@ export class NoteEditor {
   readonly note = input<Note | null>(null);
   readonly save = output<NoteDraft>();
   readonly remove = output<string>();
+  readonly pin = output<string>();
 
-  protected readonly title = linkedSignal(() => this.note()?.title ?? '');
-  protected readonly body = linkedSignal(() => this.note()?.body ?? '');
+  // Edits reset when a different note opens, but not when this note is pinned or saved.
+  private readonly noteId = computed(() => this.note()?.id);
+  protected readonly title = linkedSignal({
+    source: this.noteId,
+    computation: () => untracked(() => this.note()?.title ?? ''),
+  });
+  protected readonly body = linkedSignal({
+    source: this.noteId,
+    computation: () => untracked(() => this.note()?.body ?? ''),
+  });
+  protected readonly confirmingDelete = linkedSignal({
+    source: this.noteId,
+    computation: () => false,
+  });
+  protected readonly wordCount = computed(() => this.body().split(/\s+/).filter(Boolean).length);
+  protected readonly editedAgo = computed(() => {
+    const note = this.note();
+    return note ? relativeTime(note.updatedAt) : '';
+  });
   protected readonly titleMissing = computed(() => this.title().trim() === '');
   protected readonly bodyMissing = computed(() => this.body().trim() === '');
   protected readonly canSave = computed(() => !this.titleMissing() && !this.bodyMissing());

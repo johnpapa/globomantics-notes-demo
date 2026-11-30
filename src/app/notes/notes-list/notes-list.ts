@@ -1,5 +1,14 @@
-import { Component, input, output } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { Note } from '../note.model';
+import { relativeTime } from '../relative-time';
+
+export type NoteSort = 'edited' | 'created' | 'title';
+
+const SORTS: Record<NoteSort, (a: Note, b: Note) => number> = {
+  edited: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
+  created: (a, b) => (b.createdAt ?? b.updatedAt).localeCompare(a.createdAt ?? a.updatedAt),
+  title: (a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }),
+};
 
 @Component({
   selector: 'app-notes-list',
@@ -10,11 +19,19 @@ import { Note } from '../note.model';
       </h2>
       <button type="button" (click)="create.emit()">New note</button>
     </div>
+    <div class="sort">
+      <label for="note-sort">Sort by</label>
+      <select id="note-sort" (change)="sort.set(selectValue($event))">
+        <option value="edited">Last edited</option>
+        <option value="created">Date created</option>
+        <option value="title">Title A to Z</option>
+      </select>
+    </div>
     @if (notes().length === 0) {
       <p class="empty">No notes yet.</p>
     } @else {
       <ul>
-        @for (note of notes(); track note.id) {
+        @for (note of sortedNotes(); track note.id) {
           <li>
             <button
               type="button"
@@ -26,6 +43,24 @@ import { Note } from '../note.model';
               <span class="avatar" aria-hidden="true">{{ note.title.charAt(0) }}</span>
               <span class="title">{{ note.title }}</span>
               <span class="preview">{{ note.body }}</span>
+              <span class="when" [title]="'Edited ' + timeAgo(note.updatedAt)">
+                @if (note.pinned) {
+                  <span class="pinned">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="12"
+                      height="12"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z" />
+                    </svg>
+                    <span class="visually-hidden">Pinned,</span>
+                  </span>
+                }
+                <span class="visually-hidden">Edited</span>
+                {{ timeAgo(note.updatedAt) }}
+              </span>
             </button>
           </li>
         }
@@ -34,7 +69,7 @@ import { Note } from '../note.model';
   `,
   styles: `
     :host {
-      padding: 1.5rem 1.1rem;
+      padding: 1.4rem 1rem;
     }
     .list-header {
       display: flex;
@@ -90,22 +125,74 @@ import { Note } from '../note.model';
       outline: none;
       box-shadow: 0 0 0 3px var(--accent-ring);
     }
+    li {
+      animation: slide-in 0.3s ease-out;
+    }
+    @keyframes slide-in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      li {
+        animation: none;
+      }
+    }
+    .sort {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 0.35rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    select {
+      flex: 1;
+      padding: 0.35rem 2rem 0.35rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6478' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+          no-repeat right 0.65rem center,
+        var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      appearance: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    select:hover {
+      border-color: #c9d5ea;
+    }
+    select:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
     ul {
       list-style: none;
       margin: 0;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
+      gap: 0.2rem;
     }
     .note {
       display: grid;
-      grid-template-columns: 2.5rem 1fr;
-      column-gap: 0.8rem;
+      grid-template-columns: 2.25rem 1fr auto;
+      column-gap: 0.75rem;
       align-items: start;
       width: 100%;
       text-align: left;
-      padding: 0.8rem 0.9rem;
+      padding: 0.55rem 0.8rem;
       border: 1px solid transparent;
       border-radius: 12px;
       background: none;
@@ -131,9 +218,9 @@ import { Note } from '../note.model';
       grid-row: span 3;
       display: grid;
       place-items: center;
-      width: 2.5rem;
-      height: 2.5rem;
-      border-radius: 10px;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9px;
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 700;
@@ -148,8 +235,17 @@ import { Note } from '../note.model';
       color: #fff;
     }
     .note > :not(.avatar) {
-      grid-column: 2;
+      grid-column: 2 / 4;
       min-width: 0;
+    }
+    .note > .title {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .note > .when {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: center;
     }
     .title {
       display: block;
@@ -168,6 +264,32 @@ import { Note } from '../note.model';
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .when {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding-left: 0.5rem;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      color: #7a8397;
+    }
+    .pinned {
+      display: inline-grid;
+      place-items: center;
+      width: 1.15rem;
+      height: 1.15rem;
+      border-radius: 50%;
+      background: #fff4d6;
+      color: #b45309;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
     .empty {
       padding: 2rem 0.5rem;
       text-align: center;
@@ -180,4 +302,29 @@ export class NotesList {
   readonly selectedId = input<string | null>(null);
   readonly select = output<string>();
   readonly create = output<void>();
+
+  protected readonly sort = signal<NoteSort>('edited');
+  /** Pinned notes first, then the chosen sort. */
+  protected readonly sortedNotes = computed(() => {
+    const bySort = SORTS[this.sort()];
+    return [...this.notes()].sort(
+      (a, b) => Number(!!b.pinned) - Number(!!a.pinned) || bySort(a, b),
+    );
+  });
+
+  /** Ticks every minute so "Edited 5 min ago" stays current. */
+  private readonly now = signal(Date.now());
+
+  constructor() {
+    const timer = setInterval(() => this.now.set(Date.now()), 60_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  protected timeAgo(iso: string): string {
+    return relativeTime(iso, this.now());
+  }
+
+  protected selectValue(event: Event): NoteSort {
+    return (event.target as HTMLSelectElement).value as NoteSort;
+  }
 }
