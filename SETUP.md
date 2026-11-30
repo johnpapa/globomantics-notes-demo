@@ -151,8 +151,8 @@ prints `0` (get `<id>` from the first command with `--jq '.[] | "\(.id) \(.name)
   npm test
   ```
 
-**Check:** `npm test` reports 21 passing tests. Optional: `npx playwright install
-chromium`, then `npm run e2e` reports 18 passing tests.
+**Check:** `npm test` reports 24 passing tests. Optional: `npx playwright install
+chromium`, then `npm run e2e` reports 20 passing tests.
 
 ## 6. Run the app once
 
@@ -160,7 +160,7 @@ chromium`, then `npm run e2e` reports 18 passing tests.
 npm start
 ```
 
-**Check:** http://localhost:4200 shows three starter notes and the footer line "Fictional
+**Check:** http://localhost:4200 shows eight starter notes and the footer line "Fictional
 names only. No affiliation with or endorsement by any real company." Stop the server with
 Ctrl+C when you're done, or leave it running for the course.
 
@@ -196,7 +196,7 @@ what you see matches the videos.
       (step 3).
 - [ ] Ruleset **Protect main** is active, with 1 approval, `build-and-test` required, and
       an empty bypass list (step 4).
-- [ ] Your clone is on `main`, and 21 unit tests pass (step 5).
+- [ ] Your clone is on `main`, and 24 unit tests pass (step 5).
 - [ ] The app runs at http://localhost:4200 (step 6).
 - [ ] Docker Desktop is running, and the GitHub MCP server is connected (step 7).
 - [ ] The Copilot app is set to Interactive and Always ask, the sandbox is off, and

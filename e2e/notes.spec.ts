@@ -1,6 +1,15 @@
 import { expect, noteTitles, notesList, storedTitles, test } from './fixtures';
 
-const SEED_TITLES = ['Welcome to Globomantics Notes', 'Course outline', 'Groceries'];
+const SEED_TITLES = [
+  'Welcome to Globomantics Notes',
+  'Sprint 14 plan',
+  'Release checklist',
+  'Design review notes',
+  'Course outline',
+  'Customer feedback roundup',
+  'Team offsite ideas',
+  'Groceries',
+];
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -30,7 +39,7 @@ test('creates a note and opens it in the editor', async ({ page }) => {
   await expect(page.getByLabel('Title')).toHaveValue('Untitled');
   await expect(page.getByLabel('Body')).toHaveValue('');
   await expect(noteTitles(page).first()).toHaveText('Untitled');
-  await expect(noteTitles(page)).toHaveCount(4);
+  await expect(noteTitles(page)).toHaveCount(SEED_TITLES.length + 1);
 });
 
 test('saves edits, moves the note to the top, and keeps them after a reload', async ({ page }) => {
@@ -39,11 +48,8 @@ test('saves edits, moves the note to the top, and keeps them after a reload', as
   await page.getByLabel('Body').fill('Coffee, oat milk, bread, apples.');
   await page.getByRole('button', { name: 'Save' }).click();
 
-  await expect(noteTitles(page)).toHaveText([
-    'Shopping list',
-    'Welcome to Globomantics Notes',
-    'Course outline',
-  ]);
+  await expect(noteTitles(page)).toHaveText(['Shopping list', ...SEED_TITLES.slice(0, -1)]);
+  await expect(page.getByRole('status')).toHaveText('Note saved');
   expect(await storedTitles(page)).toContain('Shopping list');
 
   await page.reload();
@@ -91,11 +97,11 @@ test('deletes a note and keeps it deleted after a reload', async ({ page }) => {
   await notesList(page).filter({ hasText: 'Groceries' }).click();
   await page.getByRole('button', { name: 'Delete' }).click();
 
-  await expect(noteTitles(page)).toHaveText(SEED_TITLES.slice(0, 2));
+  await expect(noteTitles(page)).toHaveText(SEED_TITLES.slice(0, -1));
   await expect(page.getByText('Select a note or create a new one.')).toBeVisible();
 
   await page.reload();
-  await expect(noteTitles(page)).toHaveText(SEED_TITLES.slice(0, 2));
+  await expect(noteTitles(page)).toHaveText(SEED_TITLES.slice(0, -1));
 });
 
 test('shows an empty message after every note is deleted', async ({ page }) => {

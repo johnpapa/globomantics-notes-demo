@@ -37,4 +37,17 @@ describe('App', () => {
       'Untitled',
     );
   });
+
+  it('confirms a save with a status message', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    element.querySelector<HTMLButtonElement>('app-notes-list .note')!.click();
+    await fixture.whenStable();
+    element.querySelector<HTMLButtonElement>('app-note-editor button[type="submit"]')!.click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('Note saved');
+  });
 });
