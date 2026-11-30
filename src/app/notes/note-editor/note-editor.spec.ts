@@ -65,11 +65,16 @@ describe('NoteEditor', () => {
     expect(saved).toEqual([]);
   });
 
-  it('disables save and shows a message when the body is blank', async () => {
+  it('disables save for a blank body, and shows the message only after the field is left', async () => {
     fixture.componentRef.setInput('note', { ...NOTE, body: '' });
     await fixture.whenStable();
 
     expect(element.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+    expect(element.querySelector('#body-error')).toBeNull();
+
+    element.querySelector('textarea')!.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+
     expect(element.querySelector('#body-error')?.textContent).toContain('Body is required.');
     expect(element.querySelector('#title-error')).toBeNull();
   });

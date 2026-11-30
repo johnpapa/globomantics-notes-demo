@@ -1,5 +1,18 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, input, linkedSignal, output, untracked } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { relativeTime } from '../relative-time';
 import { Note, NoteDraft } from '../note.model';
 
@@ -29,15 +42,18 @@ import { Note, NoteDraft } from '../note.model';
         <label>
           Title
           <input
+            #titleInput
             name="title"
+            placeholder="Give your note a title"
             required
-            [attr.aria-invalid]="titleMissing()"
-            [attr.aria-describedby]="titleMissing() ? 'title-error' : null"
+            [attr.aria-invalid]="showTitleError()"
+            [attr.aria-describedby]="showTitleError() ? 'title-error' : null"
             [value]="title()"
-            (input)="title.set(inputValue($event))"
+            (input)="title.set(inputValue($event)); titleTouched.set(true)"
+            (blur)="titleTouched.set(true)"
           />
         </label>
-        @if (titleMissing()) {
+        @if (showTitleError()) {
           <p class="error" id="title-error">Title is required.</p>
         }
         <label>
@@ -45,14 +61,16 @@ import { Note, NoteDraft } from '../note.model';
           <textarea
             name="body"
             rows="12"
+            placeholder="Write your note…"
             required
-            [attr.aria-invalid]="bodyMissing()"
-            [attr.aria-describedby]="bodyMissing() ? 'body-error' : null"
+            [attr.aria-invalid]="showBodyError()"
+            [attr.aria-describedby]="showBodyError() ? 'body-error' : null"
             [value]="body()"
-            (input)="body.set(inputValue($event))"
+            (input)="body.set(inputValue($event)); bodyTouched.set(true)"
+            (blur)="bodyTouched.set(true)"
           ></textarea>
         </label>
-        @if (bodyMissing()) {
+        @if (showBodyError()) {
           <p class="error" id="body-error">Body is required.</p>
         }
         <div class="actions">
@@ -264,6 +282,10 @@ import { Note, NoteDraft } from '../note.model';
       border-color: var(--accent);
       box-shadow: 0 0 0 4px var(--accent-ring);
     }
+    input::placeholder,
+    textarea::placeholder {
+      color: #a0a8b8;
+    }
     input[aria-invalid='true'],
     textarea[aria-invalid='true'] {
       border-color: #f0b4ad;
@@ -420,6 +442,25 @@ export class NoteEditor {
   });
   protected readonly titleMissing = computed(() => this.title().trim() === '');
   protected readonly bodyMissing = computed(() => this.body().trim() === '');
+  // Required messages wait until a field has been typed in or left, so a new note opens clean.
+  protected readonly titleTouched = linkedSignal({ source: this.noteId, computation: () => false });
+  protected readonly bodyTouched = linkedSignal({ source: this.noteId, computation: () => false });
+  protected readonly showTitleError = computed(() => this.titleTouched() && this.titleMissing());
+  protected readonly showBodyError = computed(() => this.bodyTouched() && this.bodyMissing());
+
+  private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
+  private readonly injector = inject(Injector);
+
+  constructor() {
+    // A note with no title yet (a new note) opens with the cursor in the title box.
+    effect(() => {
+      if (this.noteId() && untracked(() => this.note()?.title === '')) {
+        afterNextRender(() => this.titleInput()?.nativeElement.focus(), {
+          injector: this.injector,
+        });
+      }
+    });
+  }
   protected readonly canSave = computed(() => !this.titleMissing() && !this.bodyMissing());
 
   protected onSave(event: Event): void {

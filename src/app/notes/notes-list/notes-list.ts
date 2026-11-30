@@ -40,8 +40,12 @@ const SORTS: Record<NoteSort, (a: Note, b: Note) => number> = {
               [attr.aria-current]="note.id === selectedId() ? 'true' : null"
               (click)="select.emit(note.id)"
             >
-              <span class="avatar" aria-hidden="true">{{ note.title.charAt(0) }}</span>
-              <span class="title">{{ note.title }}</span>
+              <span class="avatar" aria-hidden="true">{{
+                (note.title || 'Untitled').charAt(0)
+              }}</span>
+              <span class="title" [class.untitled]="!note.title">{{
+                note.title || 'Untitled'
+              }}</span>
               <span class="preview">{{ note.body }}</span>
               <span class="when" [title]="'Edited ' + timeAgo(note.updatedAt)">
                 @if (note.pinned) {
@@ -254,6 +258,10 @@ const SORTS: Record<NoteSort, (a: Note, b: Note) => number> = {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .title.untitled {
+      font-style: italic;
+      color: var(--muted);
     }
     .preview {
       display: block;
