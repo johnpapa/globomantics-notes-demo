@@ -86,7 +86,9 @@ and `gh api repos/<you>/globomantics-notes-demo/actions/permissions --jq .enable
 ## 3. Create the course issue
 
 The **Set up course** workflow creates the issue the course builds: "Add tag-based
-filtering to the notes list." Running it twice doesn't create a second copy.
+filtering to the notes list," and assigns it to you. The Copilot app's **Issues** view opens
+on **Assigned to me**, so the issue only shows there once it's assigned to you. Running the
+workflow twice doesn't create a second copy.
 
 - **By hand:** Open the **Actions** tab, click **Set up course** on the left, then **Run
   workflow** (branch `main`), then the green **Run workflow** button. Wait for the green
@@ -100,8 +102,12 @@ filtering to the notes list." Running it twice doesn't create a second copy.
   ```
 
 **Check:** `gh issue view 1 --repo <you>/globomantics-notes-demo --json title --jq .title`
-prints `Add tag-based filtering to the notes list`. If the workflow's summary shows a
-different number, use that number wherever the course says "issue #1".
+prints `Add tag-based filtering to the notes list`, and
+`gh issue view 1 --repo <you>/globomantics-notes-demo --json assignees --jq '.assignees[].login'`
+prints your username. In the Copilot app, **Issues**, then **Assigned to me**, lists it. If
+it isn't assigned to you, open the issue on github.com, click **Assignees** on the right,
+and pick yourself. If the workflow's summary shows a different number, use that number
+wherever the course says "issue #1".
 
 ## 4. Protect the main branch
 
@@ -192,7 +198,7 @@ what you see matches the videos.
 
 - [ ] Your repo has `main` and `feature/tag-filtering` (step 1).
 - [ ] Issues and Actions are on (step 2).
-- [ ] Issue "Add tag-based filtering to the notes list" exists, and you know its number
+- [ ] Issue "Add tag-based filtering to the notes list" exists, is assigned to you, and you know its number
       (step 3).
 - [ ] Ruleset **Protect main** is active, with 1 approval, `build-and-test` required, and
       an empty bypass list (step 4).
