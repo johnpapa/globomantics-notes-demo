@@ -200,7 +200,7 @@ export class App {
   });
 
   protected createNote(): void {
-    const note = this.notesService.create({ title: 'Untitled', body: '' });
+    const note = this.notesService.create({ title: '', body: '' });
     this.selectedId.set(note.id);
   }
 

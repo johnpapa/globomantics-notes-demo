@@ -35,10 +35,16 @@ describe('NotesService', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toContain('New idea');
   });
 
-  it('uses "Untitled" for a blank title', () => {
+  it('starts a new note with a blank title', () => {
     const note = service.create({ title: '   ', body: '' });
 
-    expect(note.title).toBe('Untitled');
+    expect(note.title).toBe('');
+  });
+
+  it('uses "Untitled" when an existing note is saved with a blank title', () => {
+    const note = service.create({ title: 'Draft', body: 'v1' });
+
+    expect(service.update(note.id, { title: '   ', body: 'v1' })?.title).toBe('Untitled');
   });
 
   it('updates an existing note', () => {
