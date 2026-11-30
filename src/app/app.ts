@@ -41,6 +41,7 @@ import { NotesService } from './notes/notes.service';
         [note]="selectedNote()"
         (save)="saveNote($event)"
         (remove)="removeNote($event)"
+        (pin)="notesService.togglePin($event)"
       />
     </main>
     <div class="toast-region" role="status" aria-live="polite">
@@ -114,7 +115,7 @@ import { NotesService } from './notes/notes.service';
     main {
       display: grid;
       grid-template-columns: 360px 1fr;
-      min-height: 580px;
+      height: max(540px, calc(100vh - 175px));
       background: var(--surface);
       border: 1px solid rgb(255 255 255 / 70%);
       border-radius: 18px;
@@ -123,11 +124,13 @@ import { NotesService } from './notes/notes.service';
     }
     app-notes-list {
       display: block;
+      overflow-y: auto;
       background: linear-gradient(180deg, #f7faff, #f3f6fc);
       border-right: 1px solid var(--border);
     }
     app-note-editor {
       display: block;
+      overflow-y: auto;
     }
     .toast-region {
       position: fixed;
@@ -177,7 +180,7 @@ import { NotesService } from './notes/notes.service';
       }
       main {
         grid-template-columns: 1fr;
-        min-height: 0;
+        height: auto;
       }
       app-notes-list {
         border-right: 0;
