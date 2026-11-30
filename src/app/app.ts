@@ -41,8 +41,29 @@ import { NotesService } from './notes/notes.service';
         [note]="selectedNote()"
         (save)="saveNote($event)"
         (remove)="removeNote($event)"
+        (pin)="notesService.togglePin($event)"
       />
     </main>
+    <div class="toast-region" role="status" aria-live="polite">
+      @if (toast(); as message) {
+        <div class="toast">
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+          {{ message }}
+        </div>
+      }
+    </div>
     <footer class="disclaimer">
       Fictional names only. No affiliation with or endorsement by any real company.
     </footer>
@@ -52,13 +73,13 @@ import { NotesService } from './notes/notes.service';
       display: block;
       max-width: 1240px;
       margin: 0 auto;
-      padding: 1.75rem 2rem 2rem;
+      padding: 1.5rem 2rem 1.5rem;
     }
     header {
       display: flex;
       align-items: center;
       gap: 0.85rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
     }
     .logo {
       display: grid;
@@ -94,7 +115,7 @@ import { NotesService } from './notes/notes.service';
     main {
       display: grid;
       grid-template-columns: 360px 1fr;
-      min-height: 580px;
+      height: max(540px, calc(100vh - 175px));
       background: var(--surface);
       border: 1px solid rgb(255 255 255 / 70%);
       border-radius: 18px;
@@ -103,11 +124,49 @@ import { NotesService } from './notes/notes.service';
     }
     app-notes-list {
       display: block;
+      overflow-y: auto;
       background: linear-gradient(180deg, #f7faff, #f3f6fc);
       border-right: 1px solid var(--border);
     }
     app-note-editor {
       display: block;
+      overflow-y: auto;
+    }
+    .toast-region {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      z-index: 10;
+    }
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.1rem;
+      border-radius: 12px;
+      background: #0f1f45;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgb(15 31 69 / 30%);
+      animation: toast-in 0.25s ease-out;
+    }
+    .toast svg {
+      color: #4ade80;
+    }
+    @keyframes toast-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .toast {
+        animation: none;
+      }
     }
     .disclaimer {
       margin-top: 1.5rem;
@@ -121,7 +180,7 @@ import { NotesService } from './notes/notes.service';
       }
       main {
         grid-template-columns: 1fr;
-        min-height: 0;
+        height: auto;
       }
       app-notes-list {
         border-right: 0;
@@ -133,6 +192,8 @@ import { NotesService } from './notes/notes.service';
 export class App {
   protected readonly notesService = inject(NotesService);
   protected readonly selectedId = signal<string | null>(null);
+  protected readonly toast = signal<string | null>(null);
+  private toastTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly selectedNote = computed(() => {
     const id = this.selectedId();
     return id ? (this.notesService.getById(id) ?? null) : null;
@@ -147,11 +208,19 @@ export class App {
     const id = this.selectedId();
     if (id) {
       this.notesService.update(id, draft);
+      this.showToast('Note saved');
     }
   }
 
   protected removeNote(id: string): void {
     this.notesService.remove(id);
     this.selectedId.set(null);
+    this.showToast('Note deleted');
+  }
+
+  private showToast(message: string): void {
+    clearTimeout(this.toastTimer);
+    this.toast.set(message);
+    this.toastTimer = setTimeout(() => this.toast.set(null), 2500);
   }
 }
