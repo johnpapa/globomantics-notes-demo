@@ -76,5 +76,5 @@ npm run build
 | `e2e/`                                     | Playwright end-to-end tests                                                                  |
 | `SETUP.md`                                 | Set up your own copy for the course (for people and AI agents)                               |
 | `.github/workflows/setup-course.yml`       | One-click workflow that creates the course issue in your copy                                |
-| `.github/course/`                          | The course issue text and the branch rule that SETUP.md uses                                 |
+| `.github/course/`                          | The setup script, the course issue text, and the branch rule that SETUP.md uses              |
 | `.github/workflows/ci.yml`                 | Runs unit tests and a build (`build-and-test`) and Playwright tests (`e2e`) on pull requests |
