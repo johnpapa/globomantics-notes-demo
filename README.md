@@ -53,9 +53,8 @@ Use `npm run e2e:ui` to watch them run.
 
 ## Reset the demo data
 
-Notes are saved in the browser. To get the eight starter notes back, open the
-browser's developer tools and run `localStorage.removeItem('globomantics-notes')`,
-then reload.
+Notes are saved in the browser. To get the eight starter notes back, click
+**Reset sample notes** at the top right of the app, then **Reset**.
 
 ## Build
 
@@ -71,6 +70,7 @@ npm run build
 | `src/app/notes/notes.service.ts`           | Notes state (signals) and `localStorage` persistence                                         |
 | `src/app/notes/notes-list/notes-list.ts`   | Notes list component                                                                         |
 | `src/app/notes/note-editor/note-editor.ts` | Note editor component                                                                        |
+| `src/app/confirm-dialog/confirm-dialog.ts` | Confirm dialog used for Delete and Reset sample notes                                        |
 | `demo-sensitive/`                          | Fake secrets and customer data for the sandbox demo (see its README)                         |
 | `.github/copilot-instructions.md`          | Repo guidance for Copilot. It is a request, not an enforced rule                             |
 | `e2e/`                                     | Playwright end-to-end tests                                                                  |

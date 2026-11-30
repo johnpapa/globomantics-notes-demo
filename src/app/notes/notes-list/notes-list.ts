@@ -2,14 +2,6 @@ import { Component, DestroyRef, computed, inject, input, output, signal } from '
 import { Note } from '../note.model';
 import { relativeTime } from '../relative-time';
 
-export type NoteSort = 'edited' | 'created' | 'title';
-
-const SORTS: Record<NoteSort, (a: Note, b: Note) => number> = {
-  edited: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
-  created: (a, b) => (b.createdAt ?? b.updatedAt).localeCompare(a.createdAt ?? a.updatedAt),
-  title: (a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }),
-};
-
 @Component({
   selector: 'app-notes-list',
   template: `
@@ -18,14 +10,6 @@ const SORTS: Record<NoteSort, (a: Note, b: Note) => number> = {
         Notes <span class="count">{{ notes().length }}</span>
       </h2>
       <button type="button" (click)="create.emit()">New note</button>
-    </div>
-    <div class="sort">
-      <label for="note-sort">Sort by</label>
-      <select id="note-sort" (change)="sort.set(selectValue($event))">
-        <option value="edited">Last edited</option>
-        <option value="created">Date created</option>
-        <option value="title">Title A to Z</option>
-      </select>
     </div>
     @if (notes().length === 0) {
       <p class="empty">No notes yet.</p>
@@ -146,40 +130,6 @@ const SORTS: Record<NoteSort, (a: Note, b: Note) => number> = {
       li {
         animation: none;
       }
-    }
-    .sort {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0 0.35rem;
-      margin-bottom: 0.9rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    select {
-      flex: 1;
-      padding: 0.35rem 2rem 0.35rem 0.65rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6478' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
-          no-repeat right 0.65rem center,
-        var(--surface);
-      color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 500;
-      appearance: none;
-      cursor: pointer;
-      transition: border-color 0.15s ease;
-    }
-    select:hover {
-      border-color: #c9d5ea;
-    }
-    select:focus-visible {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-ring);
     }
     ul {
       list-style: none;
@@ -311,14 +261,12 @@ export class NotesList {
   readonly select = output<string>();
   readonly create = output<void>();
 
-  protected readonly sort = signal<NoteSort>('edited');
-  /** Pinned notes first, then the chosen sort. */
-  protected readonly sortedNotes = computed(() => {
-    const bySort = SORTS[this.sort()];
-    return [...this.notes()].sort(
-      (a, b) => Number(!!b.pinned) - Number(!!a.pinned) || bySort(a, b),
-    );
-  });
+  /** Pinned notes first, then the most recently edited. */
+  protected readonly sortedNotes = computed(() =>
+    [...this.notes()].sort(
+      (a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.updatedAt.localeCompare(a.updatedAt),
+    ),
+  );
 
   /** Ticks every minute so "Edited 5 min ago" stays current. */
   private readonly now = signal(Date.now());
@@ -330,9 +278,5 @@ export class NotesList {
 
   protected timeAgo(iso: string): string {
     return relativeTime(iso, this.now());
-  }
-
-  protected selectValue(event: Event): NoteSort {
-    return (event.target as HTMLSelectElement).value as NoteSort;
   }
 }

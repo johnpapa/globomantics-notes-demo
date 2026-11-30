@@ -72,10 +72,14 @@ describe('NotesService', () => {
     expect(service.getById(note.id)?.pinned).toBe(false);
   });
 
-  it('records when a note was created', () => {
-    const note = service.create({ title: 'New', body: 'Body' });
+  it('resets to the starter notes', () => {
+    service.create({ title: 'Extra', body: 'Body' });
+    service.remove(service.notes()[1].id);
 
-    expect(note.createdAt).toBe(note.updatedAt);
+    service.resetToSamples();
+
+    expect(service.notes().length).toBe(8);
+    expect(service.notes().some((note) => note.title === 'Extra')).toBe(false);
   });
 
   it('removes a note', () => {
