@@ -160,3 +160,23 @@ what you see matches the videos.
 - [ ] Docker Desktop is running, and the GitHub MCP server is connected (step 5).
 - [ ] The Copilot app is set to Interactive and Always ask, the sandbox is off, and
       Computer Use is off (step 6).
+
+## Start over
+
+To go back to the clean course start at any point, run this from the root of your clone:
+
+```bash
+bash .github/course/setup.sh --reset
+```
+
+It asks you to type `yes` first, because it discards work:
+
+- **On GitHub:** it closes open pull requests and deletes every branch except `main` and
+  `feature/tag-filtering`. It moves `feature/tag-filtering` back to its original commit.
+  It never changes `main`.
+- **In your clone:** it discards uncommitted changes and untracked files, and deletes
+  local branches except `main` and `feature/tag-filtering`. It resets both of those.
+
+Then it runs the usual setup checks. It prints three things it can't reset: delete old
+sessions in the Copilot app, set Tool permissions and the sandbox back (step 6), and
+click **Reset sample notes** in the app.
