@@ -9,6 +9,7 @@ import { NotesService } from './notes/notes.service';
   imports: [NotesList, NoteEditor],
   template: `
     <header>
+      <span class="logo" aria-hidden="true">G</span>
       <h1>Globomantics Notes</h1>
     </header>
     <main>
@@ -31,24 +32,68 @@ import { NotesService } from './notes/notes.service';
   styles: `
     :host {
       display: block;
-      max-width: 960px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 1rem;
-      font-family: system-ui, sans-serif;
+      padding: 1.5rem 2rem 2rem;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .logo {
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
     main {
       display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 1.5rem;
+      grid-template-columns: 340px 1fr;
+      min-height: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    app-notes-list {
+      display: block;
+      background: var(--surface-muted);
+      border-right: 1px solid var(--border);
+    }
+    app-note-editor {
+      display: block;
     }
     .disclaimer {
-      margin-top: 2rem;
-      font-size: 0.8rem;
-      color: #555;
+      margin-top: 1.25rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
     @media (max-width: 640px) {
+      :host {
+        padding: 1rem;
+      }
       main {
         grid-template-columns: 1fr;
+        min-height: 0;
+      }
+      app-notes-list {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
       }
     }
   `,
