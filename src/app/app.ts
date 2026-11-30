@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { ConfirmDialog } from './confirm-dialog/confirm-dialog';
 import { NoteDraft } from './notes/note.model';
 import { NoteEditor } from './notes/note-editor/note-editor';
 import { NotesList } from './notes/notes-list/notes-list';
@@ -6,7 +7,7 @@ import { NotesService } from './notes/notes.service';
 
 @Component({
   selector: 'app-root',
-  imports: [NotesList, NoteEditor],
+  imports: [NotesList, NoteEditor, ConfirmDialog],
   template: `
     <header>
       <span class="logo" aria-hidden="true">
@@ -28,6 +29,25 @@ import { NotesService } from './notes/notes.service';
       <div class="brand">
         <h1>Globomantics Notes</h1>
         <span class="tagline">Ideas, plans, and lists for the Globomantics team</span>
+      </div>
+      <div class="reset">
+        <button type="button" class="ghost" (click)="confirmingReset.set(true)">
+          <svg
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 12a9 9 0 1 0 3-6.7" />
+            <path d="M3 4v5h5" />
+          </svg>
+          Reset sample notes
+        </button>
       </div>
     </header>
     <main>
@@ -64,6 +84,15 @@ import { NotesService } from './notes/notes.service';
         </div>
       }
     </div>
+    @if (confirmingReset()) {
+      <app-confirm-dialog
+        heading="Reset sample notes?"
+        detail="This replaces all of your notes with the eight starter notes."
+        confirmLabel="Reset"
+        (confirmed)="resetNotes()"
+        (cancelled)="confirmingReset.set(false)"
+      />
+    }
     <footer class="disclaimer">
       Fictional names only. No affiliation with or endorsement by any real company.
     </footer>
@@ -77,9 +106,41 @@ import { NotesService } from './notes/notes.service';
     }
     header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.85rem;
       margin-bottom: 1.25rem;
+    }
+    .reset {
+      margin-left: auto;
+    }
+    .reset button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+    }
+    .reset .ghost {
+      border: 1px solid transparent;
+      background: none;
+      color: var(--muted);
+    }
+    .reset .ghost:hover {
+      border-color: var(--border);
+      background: rgb(255 255 255 / 70%);
+      color: var(--text);
+    }
+    .reset button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-ring);
     }
     .logo {
       display: grid;
@@ -193,6 +254,7 @@ export class App {
   protected readonly notesService = inject(NotesService);
   protected readonly selectedId = signal<string | null>(null);
   protected readonly toast = signal<string | null>(null);
+  protected readonly confirmingReset = signal(false);
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly selectedNote = computed(() => {
     const id = this.selectedId();
@@ -216,6 +278,13 @@ export class App {
     this.notesService.remove(id);
     this.selectedId.set(null);
     this.showToast('Note deleted');
+  }
+
+  protected resetNotes(): void {
+    this.notesService.resetToSamples();
+    this.selectedId.set(null);
+    this.confirmingReset.set(false);
+    this.showToast('Sample notes restored');
   }
 
   private showToast(message: string): void {

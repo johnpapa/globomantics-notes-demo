@@ -151,8 +151,8 @@ prints `0` (get `<id>` from the first command with `--jq '.[] | "\(.id) \(.name)
   npm test
   ```
 
-**Check:** `npm test` reports 36 passing tests. Optional: `npx playwright install
-chromium`, then `npm run e2e` reports 28 passing tests.
+**Check:** `npm test` reports 37 passing tests. Optional: `npx playwright install
+chromium`, then `npm run e2e` reports 30 passing tests.
 
 ## 6. Run the app once
 
@@ -196,7 +196,7 @@ what you see matches the videos.
       (step 3).
 - [ ] Ruleset **Protect main** is active, with 1 approval, `build-and-test` required, and
       an empty bypass list (step 4).
-- [ ] Your clone is on `main`, and 36 unit tests pass (step 5).
+- [ ] Your clone is on `main`, and 37 unit tests pass (step 5).
 - [ ] The app runs at http://localhost:4200 (step 6).
 - [ ] Docker Desktop is running, and the GitHub MCP server is connected (step 7).
 - [ ] The Copilot app is set to Interactive and Always ask, the sandbox is off, and

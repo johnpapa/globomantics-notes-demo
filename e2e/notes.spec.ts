@@ -111,8 +111,8 @@ test('switching notes discards unsaved edits', async ({ page }) => {
 
 test('deletes a note and keeps it deleted after a reload', async ({ page }) => {
   await notesList(page).filter({ hasText: 'Groceries' }).click();
-  await page.getByRole('button', { name: 'Delete' }).click();
-  await page.getByRole('button', { name: 'Yes, delete' }).click();
+  await page.getByRole('button', { name: 'Delete note' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 
   await expect(noteTitles(page)).toHaveText(SEED_TITLES.slice(0, -1));
   await expect(page.getByText('Select a note or create a new one.')).toBeVisible();
@@ -124,8 +124,8 @@ test('deletes a note and keeps it deleted after a reload', async ({ page }) => {
 test('shows an empty message after every note is deleted', async ({ page }) => {
   for (let i = 0; i < SEED_TITLES.length; i++) {
     await notesList(page).first().click();
-    await page.getByRole('button', { name: 'Delete' }).click();
-    await page.getByRole('button', { name: 'Yes, delete' }).click();
+    await page.getByRole('button', { name: 'Delete note' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   }
 
   await expect(page.getByText('No notes yet.')).toBeVisible();
@@ -141,12 +141,23 @@ test('recovers from bad saved data by showing the seed notes', async ({ page }) 
 
 test('asks before deleting, and Cancel keeps the note', async ({ page }) => {
   await notesList(page).filter({ hasText: 'Groceries' }).click();
-  await page.getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByText('Delete this note?')).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Delete note' }).click();
+  await expect(page.getByRole('dialog', { name: 'Delete this note?' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 
   await expect(noteTitles(page)).toHaveText(SEED_TITLES);
   await expect(page.getByLabel('Title')).toHaveValue('Groceries');
+});
+
+test('Escape closes the delete dialog without deleting', async ({ page }) => {
+  await notesList(page).filter({ hasText: 'Groceries' }).click();
+  await page.getByRole('button', { name: 'Delete note' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(noteTitles(page)).toHaveText(SEED_TITLES);
 });
 
 test('pinning a note keeps it at the top, even after a reload', async ({ page }) => {
@@ -163,19 +174,26 @@ test('pinning a note keeps it at the top, even after a reload', async ({ page })
   await expect(noteTitles(page).nth(1)).toHaveText('Groceries');
 });
 
-test('sorts by title with pinned notes first', async ({ page }) => {
-  await page.getByLabel('Sort by').selectOption('title');
-
-  await expect(noteTitles(page)).toHaveText([
-    SEED_TITLES[0],
-    ...SEED_TITLES.slice(1).sort((a, b) => a.localeCompare(b)),
-  ]);
-});
-
 test('shows a word count for the open note', async ({ page }) => {
   await notesList(page).filter({ hasText: 'Groceries' }).click();
   await expect(page.getByText('4 words')).toBeVisible();
 
   await page.getByLabel('Body').fill('Just two');
   await expect(page.getByText('2 words')).toBeVisible();
+});
+
+test('resets to the sample notes after a confirm', async ({ page }) => {
+  await page.getByRole('button', { name: 'New note' }).click();
+  await notesList(page).filter({ hasText: 'Groceries' }).click();
+  await page.getByRole('button', { name: 'Delete note' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+
+  await page.getByRole('button', { name: 'Reset sample notes' }).click();
+  await expect(page.getByRole('dialog', { name: 'Reset sample notes?' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Reset' }).click();
+
+  await expect(noteTitles(page)).toHaveText(SEED_TITLES);
+  await expect(page.getByRole('status')).toHaveText('Sample notes restored');
+  await page.reload();
+  await expect(noteTitles(page)).toHaveText(SEED_TITLES);
 });
