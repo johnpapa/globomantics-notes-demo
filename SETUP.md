@@ -142,10 +142,12 @@ the course, or stop it with Ctrl+C.
    leave **This computer**, and change **New worktree** (below the prompt box) to **Current
    checkout**. The course's sandbox settings and branches assume you work in your clone.
 5. **Trust prompt:** The first time a session runs in your copy, the app asks **Trust the
-   globomantics-notes-demo repository?** You'll see this in the first clip. When it
-   appears, pick **Skip for now**, as the video does. Trusting a repo lets its own
-   configuration, hooks, extensions, plugins, and MCP servers run code. This repo has none
-   of those, and its Copilot instructions load either way.
+   globomantics-notes-demo repository?** Pick **Always trust globomantics-notes-demo**,
+   before you start the first clip. The course videos are recorded with the repo
+   trusted. Trusting a repo lets its own configuration, hooks, extensions, plugins, and
+   MCP servers run code. Tools still follow your approval settings. Only trust repos you
+   know, like your own copy. If you picked **Skip for now**, click **Review repository
+   trust** on the session's banner to choose again.
 
 The course turns some of these on and off on purpose. Starting from these values means
 what you see matches the videos.
