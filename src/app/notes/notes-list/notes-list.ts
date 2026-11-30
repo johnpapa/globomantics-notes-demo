@@ -5,7 +5,9 @@ import { Note } from '../note.model';
   selector: 'app-notes-list',
   template: `
     <div class="list-header">
-      <h2>Notes</h2>
+      <h2>
+        Notes <span class="count">{{ notes().length }}</span>
+      </h2>
       <button type="button" (click)="create.emit()">New note</button>
     </div>
     @if (notes().length === 0) {
@@ -41,9 +43,21 @@ import { Note } from '../note.model';
       margin-bottom: 1rem;
     }
     h2 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
       margin: 0;
       font-size: 1.1rem;
       font-weight: 700;
+    }
+    .count {
+      padding: 0 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.6;
     }
     .list-header button {
       padding: 0.5rem 1rem;
@@ -53,7 +67,13 @@ import { Note } from '../note.model';
       color: #fff;
       font-size: 0.95rem;
       font-weight: 600;
+      box-shadow: 0 1px 2px rgb(37 99 235 / 30%);
       cursor: pointer;
+    }
+    .list-header button:focus-visible,
+    .note:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-ring);
     }
     .list-header button:hover {
       background: var(--accent-hover);
@@ -79,7 +99,7 @@ import { Note } from '../note.model';
       cursor: pointer;
     }
     .note:hover {
-      background: #eef0f5;
+      background: #eef3fb;
     }
     .note.selected {
       background: var(--accent-soft);

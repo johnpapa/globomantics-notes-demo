@@ -52,13 +52,30 @@ test('saves edits, moves the note to the top, and keeps them after a reload', as
   await expect(page.getByLabel('Body')).toHaveValue('Coffee, oat milk, bread, apples.');
 });
 
-test('saves a blank title as Untitled', async ({ page }) => {
+test('requires a title and a body before saving', async ({ page }) => {
+  const save = page.getByRole('button', { name: 'Save' });
   await notesList(page).first().click();
-  await page.getByLabel('Title').fill('   ');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(save).toBeEnabled();
 
-  await expect(noteTitles(page).first()).toHaveText('Untitled');
-  await expect(page.getByLabel('Title')).toHaveValue('Untitled');
+  await page.getByLabel('Title').fill('   ');
+  await expect(page.getByText('Title is required.')).toBeVisible();
+  await expect(save).toBeDisabled();
+
+  await page.getByLabel('Title').fill('Kept title');
+  await page.getByLabel('Body').fill('');
+  await expect(page.getByText('Body is required.')).toBeVisible();
+  await expect(save).toBeDisabled();
+
+  await page.getByLabel('Body').fill('Back again.');
+  await expect(page.getByText(/is required/)).toHaveCount(0);
+  await expect(save).toBeEnabled();
+});
+
+test('a new note cannot be saved until it has a body', async ({ page }) => {
+  await page.getByRole('button', { name: 'New note' }).click();
+
+  await expect(page.getByText('Body is required.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
 });
 
 test('switching notes discards unsaved edits', async ({ page }) => {
