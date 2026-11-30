@@ -33,9 +33,7 @@ describe('App', () => {
     element.querySelector<HTMLButtonElement>('.list-header button')!.click();
     await fixture.whenStable();
 
-    expect(element.querySelector<HTMLInputElement>('app-note-editor input')!.value).toBe(
-      'Untitled',
-    );
+    expect(element.querySelector<HTMLInputElement>('app-note-editor input')!.value).toBe('');
   });
 
   it('confirms a save with a status message', async () => {
