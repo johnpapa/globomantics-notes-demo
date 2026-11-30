@@ -15,7 +15,7 @@ no backend. Notes do not have tags yet; tag filtering is added live in the cours
 To follow the course you need:
 
 - **GitHub Copilot app** for macOS (or Windows), signed in with a GitHub account that has
-  a Copilot plan. The app is free to install on every Copilot plan.
+  a Copilot plan (any plan works).
 - **Git**. On a Mac, run `git --version`; if macOS offers to install the command line
   developer tools, accept.
 - **Node.js 22.22.3 or later, or 24.15.0 or later** (required by Angular CLI 22), with
