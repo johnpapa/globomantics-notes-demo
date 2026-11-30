@@ -4,33 +4,15 @@ A small Angular 22 note-taking app used as the demo for the Pluralsight course
 **Applying Governance and Security in GitHub Copilot**. Everything in this repo
 is fabricated: no real credentials, customer data, or production code.
 
-> **Taking the course? Start with [SETUP.md](SETUP.md).** It's a 10-minute checklist that
-> sets up your own copy so you can follow every clip. Do it by hand, or hand it to your AI
-> agent.
+> **Taking the course? Start with [SETUP.md](SETUP.md).** It lists everything you need and
+> walks you through a 10-minute setup of your own copy, so you can follow every clip. Do it
+> by hand, or hand it to your AI agent.
 
 Globomantics is Pluralsight's fictional company. Fictional names only. No
 affiliation with or endorsement by any real company.
 
 Notes are kept in a signal-based service and saved to `localStorage`. There is
 no backend. Notes do not have tags yet; tag filtering is added live in the course.
-
-## Prerequisites
-
-To follow the course you need:
-
-- **GitHub Copilot app** for macOS (or Windows), signed in with a GitHub account that has
-  a Copilot plan (any plan works).
-- **Git**. On a Mac, run `git --version`; if macOS offers to install the command line
-  developer tools, accept.
-- **Node.js 22.22.3 or later, or 24.15.0 or later** (required by Angular CLI 22), with
-  npm 10 or later. Check with `node -v`.
-- **Docker Desktop, installed and running.** The GitHub MCP server used in the course
-  runs in a Docker container, so it can't connect while Docker is stopped.
-- **A GitHub account** with access to this repository, to read and comment on issues.
-- Optional: Chromium for the end-to-end tests (`npx playwright install chromium`).
-
-[SETUP.md](SETUP.md) walks through creating your copy, cloning it, and the Copilot app
-settings the course starts from.
 
 ## Install
 
