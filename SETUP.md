@@ -4,9 +4,9 @@ Do this once before you start the course **Applying Governance and Security in G
 Copilot**. When you finish, your copy of the repo and your Copilot app start from the same
 state as the course videos, so you can do every step you see.
 
-A workflow on github.com and a setup script do most of the work. Only the steps marked
-**(person)** need you: making your copy, a few clicks on github.com, starting Docker, and
-the Copilot app's own settings. You don't need the GitHub CLI. You can follow this file
+A setup script does most of the work. Only the steps marked **(person)** need you:
+signing in to GitHub, starting Docker, and the Copilot app's own settings. The course
+itself only uses the Copilot app; the GitHub CLI is just for this setup. You can follow this file
 yourself, or hand it to an AI agent (Claude, Cursor, GitHub Copilot, or another).
 
 Fictional names only. No affiliation with or endorsement by any real company.
@@ -26,6 +26,9 @@ Install these before you start:
   Check with `node -v`.
 - **Docker Desktop.** Step 5 starts it. The GitHub MCP server used in the course runs in
   a Docker container, so it can't connect while Docker is stopped.
+- **GitHub CLI** (`gh`). On a Mac, run `brew install gh`, or use the installer from
+  https://cli.github.com. On Windows, run `winget install --id GitHub.cli`, then open a new
+  Git Bash window. Check with `gh --version`.
 
 The course is recorded on a Mac. On Windows, run the commands below in Git Bash, which
 comes with Git for Windows.
@@ -34,11 +37,10 @@ comes with Git for Windows.
 
 If a person asked you to run this setup:
 
-- Steps 1, 3a and 3b happen on github.com and are marked **(person)**. Give step 1 to the
-  person word for word and wait until they're done. Ask for their GitHub user name, and
-  do step 2 by command. Then give them steps 3a and 3b, and wait again.
-- Then do steps 3c and 4. Stop and tell the person if a step fails. One `WARN` is fine:
-  Docker isn't running (tell the person to start Docker Desktop).
+- Do steps 1 to 4. Step 1 needs the person: run it, and tell them the one-time code it
+  prints and to finish signing in in their browser. Stop and tell the person if a step
+  fails. One `WARN` is fine: Docker isn't running (tell the person to start Docker
+  Desktop).
 - In step 4, start `npm start` in the background, check that http://localhost:4200
   loads, and leave it running.
 - Don't open, read, or copy anything in `demo-sensitive/`. Its contents are fake, but the
@@ -48,86 +50,75 @@ If a person asked you to run this setup:
 - Steps 5 and 6 are marked **(person)**. Give them to the person word for word, with the
   script's final checklist.
 
-## 1. Create your own copy, with all branches (person)
+## 1. Sign in to the GitHub CLI (person)
 
-The course needs both branches, `main` and `feature/tag-filtering`, so include all
-branches. Make the copy **public**: free GitHub accounts can only add the course's branch
-rule to public repos. All the data in it is fake.
+```bash
+gh auth login --hostname github.com --git-protocol https --web
+```
 
-On this repo's page, click **Use this template**, then **Create a new repository**. Turn
-on **Include all branches**. Name it `globomantics-notes-demo`, pick **Public**, and click
-**Create repository**.
+It prints a one-time code and opens your browser. Enter the code and approve. If it asks
+**Authenticate Git with your GitHub credentials?**, answer **Yes**: the last clip pushes a
+branch, and this lets git sign in. Skip this step if `gh auth status` already says you're
+signed in to github.com.
 
-## 2. Clone it (person or agent)
+## 2. Create your copy and clone it (person or agent)
 
-- **In the Copilot app:** In the left sidebar, click **+** next to **Sessions**. The
-  menu shows **Add from GitHub**, **Add from URL**, and **Add local folder or
-  repository**. Choose **Add from GitHub**, pick `<you>/globomantics-notes-demo`, and choose the folder
-  it goes in (the course uses `~/_git`). Then open Terminal and `cd` into
-  `<that folder>/globomantics-notes-demo`.
-- **Command:** with your GitHub user name in place of `<you>`:
+The course needs both branches, `main` and `feature/tag-filtering`, so the copy includes
+all branches. It's **public** because free GitHub accounts can only add the course's
+branch rule to public repos. All the data in it is fake. The course keeps its clone in
+`~/_git`:
 
-  ```bash
-  git clone https://github.com/<you>/globomantics-notes-demo.git
-  cd globomantics-notes-demo
-  ```
+```bash
+mkdir -p ~/_git && cd ~/_git
+gh repo create globomantics-notes-demo --public \
+  --template johnpapa/globomantics-notes-demo --include-all-branches
+gh repo clone globomantics-notes-demo
+cd globomantics-notes-demo
+```
 
-  If you clone with the command, the Copilot app doesn't know about your clone yet. Step 6
-  adds it.
+If the clone comes back empty, GitHub was still making your copy: wait a few seconds, run
+`cd ~/_git && rm -rf globomantics-notes-demo`, and clone again. The Copilot app doesn't
+know about your clone yet; step 6 adds it.
 
-## 3. Set up your copy
+## 3. Run the setup script
 
-### 3a. Run the Set up course workflow (person)
-
-On your copy's page on github.com, open the **Actions** tab. If it asks, click the button
-to enable workflows. Click **Set up course**, then **Run workflow**, and leave **Start
-over** unticked. Click **Run workflow** again in the box that opens. When the run shows a
-green check (about a minute), click it. It:
-
-- puts `feature/tag-filtering` on top of your `main`. A copy made from a template doesn't
-  share history between its branches, and GitHub can't open a pull request between
-  unrelated branches. The last clip opens that pull request.
-- creates the course issue, "Add tag-based filtering to the notes list," and assigns it to
-  you. The Copilot app's **Issues** view opens on **Assigned to me**, so this is how the
-  issue shows up there.
-
-**Check:** the run's summary says **Your course issue is #1**. If it shows another number,
-use yours wherever the course says "issue #1". If the run fails because Issues are off,
-turn them on (**Settings**, **General**, **Features**, **Issues**) and run it again.
-
-### 3b. Add the branch rule (person)
-
-The last clip needs a rule on `main`: 1 approval and the `build-and-test` check before
-merging, and nobody can bypass it. On your copy's page, click **Settings**, **Rules**,
-**Rulesets**. Open the **New ruleset** menu and pick **Import a ruleset**. Pick
-`.github/course/protect-main-ruleset.json` from your clone, then click **Create**.
-
-If there's no **Import a ruleset**, make it by hand: **New ruleset**, **New branch
-ruleset**. Name it `Protect main`, set it to **Active**, and leave the **Bypass list**
-empty. Under **Target branches**, **Add target**, then **Include default branch**. Keep
-**Restrict deletions** and **Block force pushes** on. Turn on **Require a pull request
-before merging** with **Required approvals** set to `1`, and **Require status checks to
-pass** with the `build-and-test` check. Click **Create**.
-
-**Check:** **Rulesets** lists **Protect main** as **Active**. If GitHub won't let you add
-it, your copy is probably private on a free account: make it public
-(**Settings**, **General**, **Change visibility**) and try again.
-
-### 3c. Run the setup script
-
-From the root of your clone:
+From the root of your clone (`~/_git/globomantics-notes-demo`):
 
 ```bash
 bash .github/course/setup.sh
 ```
 
 Add `--e2e` to also run the end-to-end tests (the first run downloads Chromium). It's safe
-to run again. It checks your Node version, that Docker is running, and that
-`feature/tag-filtering` is on top of `main` (step 3a). Then it switches your clone to an
-up-to-date `main`, installs packages (`npm ci`), and runs the unit tests (37 pass).
+to run again; it only adds what's missing. It:
+
+- checks your Node version, that Docker is running, and that git can sign in to push to
+  your copy (the last clip pushes)
+- turns on Issues and Actions in your copy, if they're off
+- puts `feature/tag-filtering` on top of your `main`. A copy made from a template doesn't
+  share history between its branches, and GitHub can't open a pull request between
+  unrelated branches. The last clip opens that pull request.
+- creates the course issue, "Add tag-based filtering to the notes list," and assigns it to
+  you. The Copilot app's **Issues** view opens on **Assigned to me**, so this is how the
+  issue shows up there.
+- adds the **Protect main** branch rule: 1 approval and the `build-and-test` check are
+  required before merging, and nobody can bypass it. The last clip needs this rule.
+- switches your clone to an up-to-date `main`, installs packages (`npm ci`), and runs the
+  unit tests (37 pass)
 
 **Check:** every line says `OK`. One `WARN` is fine to leave: Docker isn't running (step 5
-starts it). Fix any other `WARN` or `FAIL`, then run the script again.
+starts it). Fix any other `WARN` or `FAIL`, then run the script again. If it says your
+issue isn't #1, use your number wherever the course says "issue #1".
+
+### If the script can't add the branch rule
+
+Usually it's because the repo is private on a free account. Make it public (**Settings**,
+**General**, **Change visibility**) and run the script again. Or add the rule by hand:
+**Settings**, **Rules**, **Rulesets**, **New ruleset**, **New branch ruleset**. Name it
+`Protect main`, set it to **Active**, and leave the **Bypass list** empty. Under **Target
+branches**, **Add target**, then **Include default branch**. Keep **Restrict deletions**
+and **Block force pushes** on. Turn on **Require a pull request before merging** with
+**Required approvals** set to `1`, and **Require status checks to pass** with the
+`build-and-test` check. Click **Create**.
 
 ## 4. Run the app once
 
@@ -190,11 +181,10 @@ what you see matches the videos.
 
 ## Final checklist
 
-- [ ] Your copy is public and has `main` and `feature/tag-filtering` (step 1).
-- [ ] The Set up course run shows a green check, and you know your issue number (step 3a).
-- [ ] Your copy has the **Protect main** rule, set to Active (step 3b).
-- [ ] The setup script finished with every line `OK`, apart from the Docker `WARN`
-      (step 3c).
+- [ ] `gh auth status` says you're signed in to github.com (step 1).
+- [ ] Your copy is public and has `main` and `feature/tag-filtering` (step 2).
+- [ ] The setup script finished with every line `OK`, apart from the Docker `WARN`, and
+      you know your issue number (step 3).
 - [ ] The app runs at http://localhost:4200 (step 4).
 - [ ] Docker Desktop is running, and the GitHub MCP server is connected (step 5).
 - [ ] The Copilot app lists your clone and trusts it, is set to Interactive and Always
@@ -224,7 +214,7 @@ what you see matches the videos.
 - **Don't start over mid-course:** `setup.sh --reset` deletes the `tag-filtering` branch
   you commit in clip 1.5, and Module 3 builds on it. Save it for the end.
 - **The prepared branch is already there:** clip 3.3 switches to `feature/tag-filtering`.
-  Step 3a put it on top of your `main`, so there's nothing to build.
+  Step 3 put it on top of your `main`, so there's nothing to build.
 - **Copilot varies from run to run:** its wording, the number of approval cards, and
   whether it edits files with a script or its own edit tool can differ from the video.
   Read each card and carry on. If clip 1.1's "I own this repo" prompt is refused, start a
@@ -244,23 +234,21 @@ what you see matches the videos.
 
 ## Start over
 
-To go back to the clean course start at any point:
+To go back to the clean course start at any point, run this from the root of your clone:
 
-1. **On github.com (person):** run the **Set up course** workflow again (step 3a), and
-   tick **Start over** this time. It closes open pull requests and deletes every branch
-   except `main` and `feature/tag-filtering`. It moves `feature/tag-filtering` back to its
-   prepared commit. It never changes `main`.
-2. **In your clone:** when the run shows a green check, run this from the root of your
-   clone:
+```bash
+bash .github/course/setup.sh --reset
+```
 
-   ```bash
-   bash .github/course/setup.sh --reset
-   ```
+It asks you to type `yes` first, because it discards work:
 
-   It asks you to type `yes` first, because it discards work. It discards uncommitted
-   changes and untracked files, deletes local branches except `main` and
-   `feature/tag-filtering`, and resets both of those to match GitHub. Then it runs the
-   usual setup checks.
+- **On GitHub:** it closes open pull requests and deletes every branch except `main` and
+  `feature/tag-filtering`. It moves `feature/tag-filtering` back to its prepared commit.
+  It never changes `main`.
+- **In your clone:** it discards uncommitted changes and untracked files, and deletes
+  local branches except `main` and `feature/tag-filtering`. It resets both of those to
+  match GitHub.
 
-It prints three things it can't reset: delete old sessions in the Copilot app, set Tool
-permissions and the sandbox back (step 6), and click **Reset sample notes** in the app.
+Then it runs the usual setup checks. It prints three things it can't reset: delete old
+sessions in the Copilot app, set Tool permissions and the sandbox back (step 6), and
+click **Reset sample notes** in the app.

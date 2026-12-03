@@ -76,6 +76,6 @@ npm run build
 | `e2e/`                                     | Playwright end-to-end tests                                                                  |
 | `SETUP.md`                                 | Set up your own copy for the course (for people and AI agents)                               |
 | `PROMPTS.md`                               | Every prompt the course types into the Copilot app, in clip order                            |
-| `.github/workflows/setup-course.yml`       | Sets up your copy on GitHub: the course issue and the prepared branch (SETUP.md step 3a)     |
+| `.github/workflows/setup-course.yml`       | Optional: does the GitHub side of setup from the Actions tab (setup.sh does it for you)      |
 | `.github/course/`                          | The setup scripts, the course issue text, and the branch rule that SETUP.md uses             |
 | `.github/workflows/ci.yml`                 | Runs unit tests and a build (`build-and-test`) and Playwright tests (`e2e`) on pull requests |

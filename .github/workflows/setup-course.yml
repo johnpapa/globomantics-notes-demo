@@ -1,9 +1,10 @@
 name: Set up course
 
-# Run this in your own copy of the repo: Actions tab > Set up course > Run workflow.
-# It's safe to run again. It puts feature/tag-filtering on top of your main, creates
-# the course issue (once) and assigns it to you, and checks the Protect main rule.
-# The run's summary shows your issue number.
+# Optional. SETUP.md has you run .github/course/setup.sh on your computer, which does
+# all of this and more. This workflow does the GitHub side from the Actions tab (Set up
+# course > Run workflow): it puts feature/tag-filtering on top of your main, and creates
+# the course issue (once) and assigns it to you. The run's summary shows your issue
+# number. It can't add the branch rule; setup.sh does that.
 #
 # Tick "Start over" to go back to the clean course start on GitHub first: it closes
 # open pull requests, deletes every branch except main and feature/tag-filtering, and
