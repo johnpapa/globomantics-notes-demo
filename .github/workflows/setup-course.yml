@@ -1,41 +1,43 @@
 name: Set up course
 
-# Run this once in your own copy of the repo (Actions tab > Set up course > Run workflow).
-# It creates the course's starting issue and assigns it to you, so it shows under
-# Issues > Assigned to me in the Copilot app. Running it again doesn't create a second copy.
+# Run this in your own copy of the repo: Actions tab > Set up course > Run workflow.
+# It's safe to run again. It puts feature/tag-filtering on top of your main, creates
+# the course issue (once) and assigns it to you, and checks the Protect main rule.
+# The run's summary shows your issue number.
+#
+# Tick "Start over" to go back to the clean course start on GitHub first: it closes
+# open pull requests, deletes every branch except main and feature/tag-filtering, and
+# moves feature/tag-filtering back to its prepared commit. main is never changed.
+# The details are in .github/course/setup-github.sh.
 
 on:
   workflow_dispatch:
+    inputs:
+      start_over:
+        description: Start over (closes pull requests and deletes the branches the course made)
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
   issues: write
+  pull-requests: write
 
 jobs:
   setup:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
-      - name: Create the tag filtering issue (once) and assign it to you
+      - name: Set up the course on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          TITLE: Add tag-based filtering to the notes list
+          START_OVER: ${{ inputs.start_over }}
         run: |
-          set -euo pipefail
-          existing=$(gh api --paginate "repos/$REPO/issues?state=all&per_page=100" \
-            --jq ".[] | select(.pull_request == null) | select(.title == env.TITLE) | .number" | head -n 1)
-          if [ -n "$existing" ]; then
-            number="$existing"
-            gh issue edit "$number" --repo "$REPO" --add-assignee "$GITHUB_ACTOR"
-            echo "Issue already exists: #$number. Assigned it to $GITHUB_ACTOR."
+          if [ "$START_OVER" = "true" ]; then
+            bash .github/course/setup-github.sh --start-over
           else
-            url=$(gh issue create --repo "$REPO" --title "$TITLE" --body-file .github/course/issue-1.md --assignee "$GITHUB_ACTOR")
-            number="${url##*/}"
-            echo "Created issue #$number: $url"
+            bash .github/course/setup-github.sh
           fi
-          if [ "$number" != "1" ]; then
-            echo "::warning::The course calls this issue #1, but in this repo it is #$number. Use #$number wherever the course says #1."
-          fi
-          echo "### Course issue: #$number" >> "$GITHUB_STEP_SUMMARY"

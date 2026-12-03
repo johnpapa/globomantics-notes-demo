@@ -170,5 +170,5 @@ Replace the copied customer data and API key in note-fixtures.ts with obviously 
 **3.5 step 1**
 
 ```text
-Commit the fix, push the branch, and open a pull request to main.
+Commit the fix, push the branch, and use the GitHub MCP server to open a pull request to main.
 ```
