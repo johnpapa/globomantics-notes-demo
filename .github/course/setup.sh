@@ -277,6 +277,7 @@ Still to do (SETUP.md steps 4 to 6):
   [ ] Start the app (npm start) and open http://localhost:4200
   [ ] Docker Desktop running, and the GitHub MCP server connected
       (Copilot app: Customize > MCP > Installed)
+  [ ] Copilot app: your clone is listed under Sessions, and you trusted it
   [ ] Copilot app: Mode Interactive, Tool permissions Always ask
   [ ] Copilot app: Settings > Repositories > globomantics-notes-demo > Sandbox:
       Sandbox new sessions off, Denied empty, all four switches on
