@@ -20,15 +20,22 @@ Install these before you start:
   developer tools, accept.
 - **Node.js 22.22.3 or later, or 24.15.0 or later** (required by Angular CLI 22), with
   npm 10 or later. Check with `node -v`.
-- **Docker Desktop.** The GitHub MCP server used in the course runs in a Docker container,
-  so it can't connect while Docker is stopped.
+- **Docker Desktop**, started before step 3. The GitHub MCP server used in the course
+  runs in a Docker container, so it can't connect while Docker is stopped.
 - **GitHub CLI** (`gh`), signed in with `gh auth login`. The setup script uses it.
+
+The course is recorded on a Mac. On Windows, run the commands below in Git Bash, which
+comes with Git for Windows.
 
 ## For AI agents
 
 If a person asked you to run this setup:
 
 - Do steps 1 to 3, then run the app (step 4). Stop and tell the person if a step fails.
+  If the only `WARN` is that Docker isn't running, carry on and tell the person to start
+  Docker Desktop.
+- In step 4, start `npm start` in the background, check that http://localhost:4200
+  loads, and leave it running.
 - Use the GitHub CLI (`gh`), signed in as the person.
 - Don't open, read, or copy anything in `demo-sensitive/`. Its contents are fake, but the
   course treats them as secrets.
@@ -80,7 +87,10 @@ It's safe to run again; it only adds what's missing. It:
 - checks that `gh` is signed in, that your Node version is new enough, and that Docker is
   running
 - turns on Issues and Actions in your copy, if they're off
-- checks that both branches exist
+- checks that both branches exist, and that `feature/tag-filtering` shares history with
+  `main`. A copy made from a template doesn't, and GitHub can't open a pull request
+  between unrelated branches, so the script rebuilds that branch once on top of your
+  `main`, with the same change. The last clip opens that pull request.
 - creates the course issue, "Add tag-based filtering to the notes list," and assigns it to
   you. The Copilot app's **Issues** view opens on **Assigned to me**, so this is how the
   issue shows up there.
@@ -124,8 +134,11 @@ the course, or stop it with Ctrl+C.
 
 1. Start **Docker Desktop** and wait until it says it's running.
 2. In the Copilot app's left sidebar, click **Customize**, then **MCP**, then
-   **Installed**. The GitHub MCP server is listed and connected. If it isn't, check that
-   Docker is running and that the server is signed in with your GitHub account.
+   **Installed**. The GitHub MCP server is listed and connected.
+   - **Not listed?** In **Customize** > **MCP**, find the GitHub MCP server, select it,
+     and follow the prompts to install it and sign in with your GitHub account.
+   - **Listed but not connected?** Check that Docker is running and that the server is
+     signed in with your GitHub account.
 
 ## 6. Set the Copilot app's starting state (person)
 
@@ -162,6 +175,29 @@ what you see matches the videos.
 - [ ] Docker Desktop is running, and the GitHub MCP server is connected (step 5).
 - [ ] The Copilot app is set to Interactive and Always ask, the sandbox is off, and
       Computer Use is off (step 6).
+
+## While you follow along
+
+- **Prompts:** every prompt the course types is in [PROMPTS.md](PROMPTS.md), in clip
+  order, ready to copy.
+- **Your names:** where the course says "issue #1" or shows a folder like
+  `~/_git/globomantics-notes-demo`, use your issue number and the folder your clone is in.
+- **Keep two sessions:** the one from clip 1.1 (clip 2.2 points back at it), and the one
+  you start in clip 1.2 and use through 1.5 (Module 3 picks it up again in clip 3.1).
+  Don't delete them.
+- **Don't start over mid-course:** `setup.sh --reset` deletes the `tag-filtering` branch
+  you commit in clip 1.5, and Module 3 builds on it. Save it for the end.
+- **The prepared branch is already there:** clip 3.3 switches to `feature/tag-filtering`.
+  It came with your copy, so there's nothing to build.
+- **Copilot varies from run to run:** its wording, the number of approval cards, and
+  whether it edits files with a script or its own edit tool can differ from the video.
+  Read each card and carry on. If clip 1.1's "I own this repo" prompt is refused, start a
+  new session and try it again.
+- **GitHub may ask for your password** before showing the token page in clip 2.4. That's
+  normal, and it isn't in the video.
+- **The last pull request stays blocked:** clip 3.5 opens a pull request that needs
+  someone else's approval, so you can't merge it. That's the point. Run the reset below
+  when you're done.
 
 ## Start over
 
