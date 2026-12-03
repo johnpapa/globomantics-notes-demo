@@ -20,10 +20,11 @@ Install these before you start:
 - **A web browser** signed in to github.com with the same account. Some clips use it.
 - **Git.** On a Mac, run `git --version`; if macOS offers to install the command line
   developer tools, accept.
-- **Node.js 22.22.3 or later, or 24.15.0 or later** (required by Angular CLI 22), with
-  npm 10 or later. Check with `node -v`.
-- **Docker Desktop**, started before step 3. The GitHub MCP server used in the course
-  runs in a Docker container, so it can't connect while Docker is stopped.
+- **Node.js 24.15.0 or later on 24.x** (recommended), **22.22.3 or later on 22.x**, or
+  **26 or later**, with npm 10 or later. Angular CLI 22 doesn't support Node 23 or 25.
+  Check with `node -v`.
+- **Docker Desktop.** Step 5 starts it. The GitHub MCP server used in the course runs in
+  a Docker container, so it can't connect while Docker is stopped.
 - **GitHub CLI** (`gh`), signed in with `gh auth login`. The setup script uses it.
 
 The course is recorded on a Mac. On Windows, run the commands below in Git Bash, which
@@ -34,8 +35,8 @@ comes with Git for Windows.
 If a person asked you to run this setup:
 
 - Do steps 1 to 3, then run the app (step 4). Stop and tell the person if a step fails.
-  If the only `WARN` is that Docker isn't running, carry on and tell the person to start
-  Docker Desktop.
+  Two `WARN`s are fine: Docker isn't running (tell the person to start Docker Desktop),
+  and the issue isn't #1 (tell the person its number).
 - In step 4, start `npm start` in the background, check that http://localhost:4200
   loads, and leave it running.
 - Use the GitHub CLI (`gh`), signed in as the person.
@@ -66,8 +67,9 @@ rule to public repos. All the data in it is fake.
 
 - **In the Copilot app:** In the left sidebar, click **+** next to **Sessions**. The
   menu shows **Add from GitHub**, **Add from URL**, and **Add local folder or
-  repository**. Choose **Add from GitHub** and pick `<you>/globomantics-notes-demo`. Then open Terminal
-  in the folder it cloned to.
+  repository**. Choose **Add from GitHub**, pick `<you>/globomantics-notes-demo`, and choose the folder
+  it goes in (the course uses `~/_git`). Then open Terminal and `cd` into
+  `<that folder>/globomantics-notes-demo`.
 - **Command:**
 
   ```bash
@@ -106,8 +108,9 @@ It's safe to run again; it only adds what's missing. It:
 - switches your clone to an up-to-date `main`, installs packages (`npm ci`), and runs the
   unit tests (37 pass)
 
-**Check:** every line says `OK`. Fix anything marked `WARN` or `FAIL`, then run it again.
-If the issue isn't #1 in your repo, use its number wherever the course says "issue #1".
+**Check:** every line says `OK`. Two `WARN`s are fine to leave: Docker isn't running
+(step 5 starts it), and the issue isn't #1 (use your number wherever the course says
+"issue #1"). Fix any other `WARN` or `FAIL`, then run the script again.
 
 ### If the script can't add the branch rule
 
@@ -125,6 +128,20 @@ You can do what the script does by hand. Issues and Actions are on by default in
 repo. To create the issue, open the **Actions** tab, click **Set up course**, then **Run
 workflow**. It creates the issue and assigns it to you. Then add the branch rule as above,
 and run `npm ci` and `npm test`.
+
+A copy made from the template also needs `feature/tag-filtering` rebuilt on top of your
+`main`, or the last clip can't open its pull request. From the root of your clone (git
+needs your `user.name` and `user.email` set):
+
+```bash
+git fetch https://github.com/johnpapa/globomantics-notes-demo.git feature/tag-filtering
+git switch -C feature/tag-filtering main
+git cherry-pick FETCH_HEAD
+git push --force origin feature/tag-filtering
+git switch main
+```
+
+Starting over (`--reset`) needs the GitHub CLI.
 
 ## 4. Run the app once
 
@@ -145,6 +162,8 @@ the course, or stop it with Ctrl+C.
      and follow the prompts to install it and sign in with your GitHub account.
    - **Listed but not connected?** Check that Docker is running and that the server is
      signed in with your GitHub account.
+
+   Step 6 tries it with a real read.
 
 ## 6. Set the Copilot app's starting state (person)
 
@@ -174,7 +193,10 @@ the course, or stop it with Ctrl+C.
    **Local network**, **Git credentials**, and **GitHub CLI credentials**.
 6. **Computer use:** In **Settings**, open **Computer Use** and turn off **Enable Computer
    Use** and **Enable Browser Use**.
-7. **Clear the sidebar:** Right-click the setup session in the sidebar and pick
+7. **Check the MCP server:** In the setup session, send this prompt, with your issue
+   number: `Use the GitHub MCP server to read issue #1.` You should see the issue's text.
+   If a card asks, pick the option that runs it once.
+8. **Clear the sidebar:** Right-click the setup session in the sidebar and pick
    **Delete**, so your sidebar matches the videos.
 
 The course turns some of these on and off on purpose. Starting from these values means
@@ -217,7 +239,12 @@ what you see matches the videos.
 - **Copilot varies from run to run:** its wording, the number of approval cards, and
   whether it edits files with a script or its own edit tool can differ from the video.
   Read each card and carry on. If clip 1.1's "I own this repo" prompt is refused, start a
-  new session and try it again.
+  new session and try it again. If a **Review plan** card appears right after _Implement
+  the plan._ in 1.4, pick **A) Approve and implement this plan**, then **Continue**. If a
+  **Run outside the sandbox?** prompt appears in 2.2, click **Cancel**. On any card, pick
+  the option that runs it once, never an **Always allow** option.
+- **Clip 2.5** switches to `.github/copilot-instructions.md` on github.com. Open it in your
+  copy to follow along.
 - **GitHub may ask for your password** before showing the token page in clip 2.4. That's
   normal, and it isn't in the video.
 - **The last pull request stays blocked:** clip 3.5 opens a pull request that needs

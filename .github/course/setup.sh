@@ -43,11 +43,13 @@ node_version=$(node -v 2>/dev/null | sed 's/^v//') || true
 if [ -z "$node_version" ]; then
   fail "Node.js not found. Install Node 24 LTS from https://nodejs.org"
 fi
-major=${node_version%%.*}; rest=${node_version#*.}; minor=${rest%%.*}
-if { [ "$major" -eq 22 ] && [ "$minor" -ge 22 ]; } || { [ "$major" -eq 24 ] && [ "$minor" -ge 15 ]; } || [ "$major" -ge 25 ]; then
+major=${node_version%%.*}; rest=${node_version#*.}; minor=${rest%%.*}; patch=${rest#*.}; patch=${patch%%[!0-9]*}
+# Angular CLI 22 supports ^22.22.3 || ^24.15.0 || >=26.0.0
+if { [ "$major" -eq 22 ] && { [ "$minor" -gt 22 ] || { [ "$minor" -eq 22 ] && [ "${patch:-0}" -ge 3 ]; }; }; } \
+  || { [ "$major" -eq 24 ] && [ "$minor" -ge 15 ]; } || [ "$major" -ge 26 ]; then
   ok "Node $node_version"
 else
-  fail "Node $node_version is too old. You need 22.22.3 or later, or 24.15.0 or later."
+  fail "Node $node_version isn't supported. Install Node 24 LTS (24.15.0 or later), or 22.22.3 or later."
 fi
 if docker info >/dev/null 2>&1; then
   ok "Docker is running"
