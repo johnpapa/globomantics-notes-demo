@@ -60,6 +60,50 @@ repo=$(printf '%s' "$origin_url" | sed -E 's#^(https://[^/]+/|git@[^:]+:|ssh://g
 gh api "repos/$repo" >/dev/null 2>&1 || fail "Couldn't find $repo on GitHub. Is 'origin' your copy?"
 step "Repository: $repo"
 
+# A copy made with "Use this template" gets branches with unrelated histories,
+# and GitHub can't open a pull request between unrelated branches, so the last
+# clip would fail. When feature/tag-filtering is missing or doesn't share history
+# with main, rebuild it as one commit on top of main, with the same change as the
+# course's own branch. A branch that already shares history with main is left alone.
+course_branch() {
+  git fetch --quiet --prune origin || { warn "git fetch failed"; return 1; }
+  if git rev-parse --verify --quiet origin/feature/tag-filtering >/dev/null \
+    && git merge-base origin/main origin/feature/tag-filtering >/dev/null 2>&1; then
+    ok "Branch feature/tag-filtering exists and shares history with main"
+    return 0
+  fi
+  template=$(gh api "repos/$repo" --jq '.template_repository.full_name // empty' 2>/dev/null)
+  [ -n "$template" ] || template="johnpapa/globomantics-notes-demo"
+  if ! git fetch --quiet "https://github.com/$template.git" \
+    "+refs/heads/feature/tag-filtering:refs/course/template-feature" 2>/dev/null; then
+    warn "Couldn't read feature/tag-filtering from $template, so it can't be rebuilt here."
+    return 1
+  fi
+  src=$(git log --reverse --format='%H%x09%s' refs/course/template-feature \
+    | awk -F '\t' -v t="$ISSUE_TITLE" '$2 == t { print $1; exit }')
+  index=$(mktemp)
+  rm -f "$index"
+  if [ -n "$src" ] \
+    && GIT_INDEX_FILE="$index" git read-tree origin/main \
+    && git diff --binary "$src^" "$src" | GIT_INDEX_FILE="$index" git apply --cached \
+    && tree=$(GIT_INDEX_FILE="$index" git write-tree) \
+    && commit=$(git log -1 --format=%B "$src" | GIT_AUTHOR_NAME="Course setup" \
+      GIT_AUTHOR_EMAIL="course-setup@users.noreply.github.com" GIT_COMMITTER_NAME="Course setup" \
+      GIT_COMMITTER_EMAIL="course-setup@users.noreply.github.com" git commit-tree "$tree" -p origin/main) \
+    && git push --quiet --force origin "$commit:refs/heads/feature/tag-filtering"; then
+    ok "Rebuilt feature/tag-filtering on top of main, so the last clip can open a pull request"
+  else
+    warn "Couldn't rebuild feature/tag-filtering on top of main."
+  fi
+  rm -f "$index"
+  git update-ref -d refs/course/template-feature 2>/dev/null
+  git fetch --quiet --prune origin
+  if [ "$(git branch --show-current)" != "feature/tag-filtering" ] \
+    && git rev-parse --verify --quiet refs/heads/feature/tag-filtering >/dev/null; then
+    git branch --quiet -f feature/tag-filtering origin/feature/tag-filtering
+  fi
+}
+
 if $RESET; then
   step "Start over (--reset)"
   cat <<EOF
@@ -74,9 +118,9 @@ EOF
   read -r -p "  Type yes to continue: " answer
   [ "$answer" = "yes" ] || fail "Reset canceled. Nothing was changed."
 
-  git fetch --quiet --prune origin || fail "git fetch failed"
+  course_branch
   git rev-parse --verify --quiet origin/feature/tag-filtering >/dev/null \
-    || fail "Branch feature/tag-filtering is missing on GitHub. Create your copy again with 'Include all branches' turned on."
+    || fail "Branch feature/tag-filtering is missing on GitHub, and it couldn't be rebuilt."
   # The clean tip is the oldest commit on the branch whose subject is the course
   # issue title. Commits made during the course come after it.
   clean_tip=$(git log --reverse --format='%H%x09%s' origin/feature/tag-filtering \
@@ -145,13 +189,12 @@ else
 fi
 
 branches=$(gh api "repos/$repo/branches?per_page=100" --jq '.[].name')
-for b in main feature/tag-filtering; do
-  if printf '%s\n' "$branches" | grep -qx "$b"; then
-    ok "Branch $b exists"
-  else
-    warn "Branch $b is missing. Create your copy again with 'Include all branches' turned on."
-  fi
-done
+if printf '%s\n' "$branches" | grep -qx main; then
+  ok "Branch main exists"
+else
+  warn "Branch main is missing. Create your copy again from the template."
+fi
+$RESET || course_branch
 
 step "Course issue"
 me=$(gh api user --jq .login)
