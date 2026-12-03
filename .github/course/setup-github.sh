@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# The GitHub side of the course setup. You don't run this yourself: the
-# "Set up course" workflow runs it (Actions tab > Set up course > Run workflow).
-# setup.sh also runs it when the GitHub CLI happens to be installed and signed in.
+# The GitHub side of the course setup. You don't run this yourself: setup.sh runs
+# it. The optional "Set up course" workflow (Actions tab) runs it too.
 #
 # It's safe to run more than once. It:
 #   - makes sure feature/tag-filtering is one commit on top of your main, with the
@@ -9,7 +8,7 @@
 #     and GitHub can't open a pull request between unrelated branches.
 #   - creates the course issue (once), reopens it if it was closed, and assigns it to
 #     you, so it shows under Issues > Assigned to me in the Copilot app
-#   - checks the Protect main branch rule
+#   - turns on Issues and Actions, and adds the Protect main branch rule if it's missing
 # With --start-over it first closes open pull requests, deletes every branch except
 # main and feature/tag-filtering, and moves feature/tag-filtering back to its
 # prepared commit. main is never changed.
@@ -42,7 +41,7 @@ else
   repo=$(printf '%s' "$origin_url" | sed -E 's#^(https://[^/]+/|git@[^:]+:|ssh://git@[^/]+/)##; s#\.git$##')
 fi
 gh api "repos/$repo" >/dev/null 2>&1 || fail "Couldn't find $repo on GitHub."
-printf '\nGitHub: %s\n' "$repo"
+[ -n "${FROM_SETUP_SH:-}" ] || printf '\nGitHub: %s\n' "$repo"
 
 # The prepared commit is the first one on the branch whose subject is the issue title.
 prepared_commit() {
@@ -119,12 +118,25 @@ if $START_OVER; then
   fi
 fi
 
-printf '\nBranches\n'
+printf '\nPrepared branch\n'
 course_branch
 
-printf '\nCourse issue\n'
-if [ "$(gh api "repos/$repo" --jq .has_issues)" != "true" ]; then
-  fail "Issues are off in this repo. Turn them on (Settings > General > Features > Issues), then run this again."
+printf '\nIssues, Actions and the course issue\n'
+if [ "$(gh api "repos/$repo" --jq .has_issues)" = "true" ]; then
+  ok "Issues are on"
+elif gh api -X PATCH "repos/$repo" -F has_issues=true >/dev/null 2>&1; then
+  ok "Turned Issues on"
+else
+  fail "Issues are off and couldn't be turned on. Settings > General > Features > Issues, then run this again."
+fi
+actions_enabled=$(gh api "repos/$repo/actions/permissions" --jq .enabled 2>/dev/null || echo unknown)
+if [ "$actions_enabled" = "true" ]; then
+  ok "Actions are on, so pull requests get their checks"
+elif [ "$actions_enabled" = "false" ] \
+  && gh api -X PUT "repos/$repo/actions/permissions" -F enabled=true -f allowed_actions=all >/dev/null 2>&1; then
+  ok "Turned Actions on, so pull requests get their checks"
+elif [ "$actions_enabled" = "false" ]; then
+  warn "Actions are off and couldn't be turned on. Settings > Actions > General > Allow all actions."
 fi
 assignee=${GITHUB_ACTOR:-$(gh api user --jq .login)}
 number=$(gh api --paginate "repos/$repo/issues?state=all&per_page=100" \
@@ -157,8 +169,16 @@ printf '\nBranch rule (%s)\n' "$RULESET_NAME"
 rulesets=$(gh api "repos/$repo/rulesets" --jq ".[] | select(.name == \"$RULESET_NAME\") | .id" 2>/dev/null)
 ruleset_id=$(printf '%s\n' "$rulesets" | head -n 1)
 if [ -z "$ruleset_id" ]; then
-  echo "  Not added yet. Add it on github.com (SETUP.md step 3)."
-  summary "Next: add the **$RULESET_NAME** branch rule (SETUP.md step 3)."
+  if gh api -X POST "repos/$repo/rulesets" --input .github/course/protect-main-ruleset.json >/dev/null 2>&1; then
+    ok "Added the $RULESET_NAME rule: 1 approval and build-and-test required, nobody can bypass"
+  else
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then
+      echo "  Not there yet. Run setup.sh on your computer (SETUP.md step 3) to add it."
+      summary "The **$RULESET_NAME** branch rule isn't there yet: run setup.sh (SETUP.md step 3)."
+    else
+      warn "Couldn't add the $RULESET_NAME rule. Free accounts can only add it to public repos. See SETUP.md, 'If the script can't add the branch rule'."
+    fi
+  fi
 else
   ok "$RULESET_NAME rule exists"
   bypass=$(gh api "repos/$repo/rulesets/$ruleset_id" --jq '.bypass_actors | length' 2>/dev/null)
@@ -168,7 +188,7 @@ else
 fi
 
 if [ "$problems" -gt 0 ]; then
-  printf '\nDone, with %s warning(s) above.\n' "$problems"
+  [ -n "${FROM_SETUP_SH:-}" ] || printf '\nDone, with %s warning(s) above.\n' "$problems"
   exit 1
 fi
-printf '\nDone.\n'
+[ -n "${FROM_SETUP_SH:-}" ] || printf '\nDone.\n'

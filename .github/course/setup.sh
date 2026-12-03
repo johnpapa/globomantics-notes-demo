@@ -6,11 +6,10 @@
 # Add --reset to put your clone back to the clean course start first (see "Start
 # over" in SETUP.md), then run the usual setup.
 #
-# It's safe to run more than once. It needs git, Node, and npm. The GitHub side
-# (the course issue and the feature/tag-filtering branch) is done by the
-# "Set up course" workflow on github.com. If the GitHub CLI (gh) happens to be
-# installed and signed in, this script runs that part too, but the course
-# doesn't need gh.
+# It's safe to run more than once. It only adds what's missing, and it never
+# changes a branch rule that already exists. It needs git, Node, npm, and the
+# GitHub CLI (gh) signed in as the owner of the repo. The GitHub side (branch,
+# issue, branch rule) is in setup-github.sh, which this runs.
 #
 # The steps a person has to do (Docker Desktop, the GitHub MCP server, and the
 # Copilot app's settings) are printed at the end.
@@ -36,6 +35,9 @@ step() { printf '\n%s\n' "$1"; }
 cd "$(git rev-parse --show-toplevel 2>/dev/null)" || fail "Run this from inside your clone of globomantics-notes-demo."
 
 step "Tools"
+command -v gh >/dev/null 2>&1 || fail "GitHub CLI (gh) not found. Install it (SETUP.md, What you need), then run: gh auth login"
+gh api user >/dev/null 2>&1 || fail "GitHub CLI isn't signed in. Run: gh auth login --hostname github.com --git-protocol https --web"
+ok "GitHub CLI signed in as $(gh api user --jq .login)"
 node_version=$(node -v 2>/dev/null | sed 's/^v//') || true
 if [ -z "$node_version" ]; then
   fail "Node.js not found. Install Node 24 LTS from https://nodejs.org"
@@ -59,21 +61,14 @@ repo=$(printf '%s' "$origin_url" | sed -E 's#^(https://[^/]+/|git@[^:]+:|ssh://g
 git fetch --quiet --prune origin || fail "Couldn't fetch from $repo. Check that you can reach github.com."
 step "Repository: $repo"
 
-has_gh=false
-if command -v gh >/dev/null 2>&1 && gh api "repos/$repo" >/dev/null 2>&1; then has_gh=true; fi
+gh api "repos/$repo" >/dev/null 2>&1 || fail "Couldn't find $repo on GitHub. Is 'origin' your copy?"
 
 if $RESET; then
   step "Start over (--reset)"
-  if $has_gh; then
-    echo "  This puts everything back to the clean course start:"
-    echo "    - On GitHub ($repo): closes open pull requests, deletes every branch"
-    echo "      except main and feature/tag-filtering, and moves feature/tag-filtering"
-    echo "      back to its prepared commit. main is never changed."
-  else
-    echo "  Run the Set up course workflow on github.com with Start over ticked"
-    echo "  before this (SETUP.md, \"Start over\"). That does the GitHub side."
-    echo "  This script puts your clone back:"
-  fi
+  echo "  This puts everything back to the clean course start:"
+  echo "    - On GitHub ($repo): closes open pull requests, deletes every branch"
+  echo "      except main and feature/tag-filtering, and moves feature/tag-filtering"
+  echo "      back to its prepared commit. main is never changed."
   echo "    - In this clone: discards all uncommitted changes and untracked files,"
   echo "      deletes local branches except main and feature/tag-filtering, and"
   echo "      resets both of those to match GitHub."
@@ -81,15 +76,12 @@ if $RESET; then
   [ "$answer" = "yes" ] || fail "Reset canceled. Nothing was changed."
 fi
 
-if $has_gh; then
-  step "GitHub side (the GitHub CLI is signed in, so this does what the Set up course workflow does)"
-  if $RESET; then
-    bash .github/course/setup-github.sh --start-over || problems=$((problems + 1))
-  else
-    bash .github/course/setup-github.sh || problems=$((problems + 1))
-  fi
-  git fetch --quiet --prune origin
+if $RESET; then
+  FROM_SETUP_SH=1 bash .github/course/setup-github.sh --start-over || problems=$((problems + 1))
+else
+  FROM_SETUP_SH=1 bash .github/course/setup-github.sh || problems=$((problems + 1))
 fi
+git fetch --quiet --prune origin
 
 if $RESET; then
   step "Your clone, back to the start"
@@ -108,11 +100,11 @@ if $RESET; then
   git branch --quiet --set-upstream-to=origin/main main 2>/dev/null
 fi
 
-step "Branches"
+step "Branches in your clone"
 if git rev-parse --verify --quiet origin/main >/dev/null; then
   ok "Branch main exists"
 else
-  warn "Branch main is missing. Create your copy again from the template (SETUP.md step 1)."
+  warn "Branch main is missing. Create your copy again from the template (SETUP.md step 2)."
 fi
 if git rev-parse --verify --quiet origin/feature/tag-filtering >/dev/null \
   && git merge-base --is-ancestor origin/main origin/feature/tag-filtering 2>/dev/null; then
@@ -122,10 +114,18 @@ if git rev-parse --verify --quiet origin/feature/tag-filtering >/dev/null \
     git branch --quiet -f feature/tag-filtering origin/feature/tag-filtering
   fi
 else
-  warn "feature/tag-filtering isn't on top of your main yet. Run the Set up course workflow on github.com (SETUP.md step 3), then run this again."
+  warn "feature/tag-filtering isn't on top of your main. See the warnings above."
 fi
 
 step "Your clone"
+can_push() { GIT_TERMINAL_PROMPT=0 git push --dry-run --quiet origin main >/dev/null 2>&1; }
+if can_push; then
+  ok "Git can sign in to github.com and push to your copy"
+elif gh auth setup-git >/dev/null 2>&1 && can_push; then
+  ok "Set git to sign in with the GitHub CLI, so it can push to your copy"
+else
+  warn "Git can't sign in to push to your copy, and the last clip pushes. Run: gh auth setup-git, then run this again."
+fi
 if [ -n "$(git status --porcelain)" ]; then
   warn "You have uncommitted changes. Commit or discard them, then run this again."
 else
