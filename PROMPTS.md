@@ -118,6 +118,13 @@ Undo the dark mode changes, and delete any new files you made for them.
 Go back to tag filtering only, and show me git status.
 ```
 
+**Only if `git status` doesn't say `working tree clean`.** Clip 3.3 needs a clean working
+tree, so clear what's left first.
+
+```text
+Discard every change and untracked file that isn't committed, then show me git status.
+```
+
 ## Clip 3.3
 
 **3.3 step 1**

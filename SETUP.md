@@ -15,7 +15,9 @@ Fictional names only. No affiliation with or endorsement by any real company.
 Install these before you start:
 
 - **A GitHub account with a Copilot plan** (any plan works).
-- **GitHub Copilot app** for macOS (or Windows), signed in with that account.
+- **GitHub Copilot app** for macOS (or Windows), signed in with that account and updated
+  to the latest version. Menus can move between versions.
+- **A web browser** signed in to github.com with the same account. Some clips use it.
 - **Git.** On a Mac, run `git --version`; if macOS offers to install the command line
   developer tools, accept.
 - **Node.js 22.22.3 or later, or 24.15.0 or later** (required by Angular CLI 22), with
@@ -64,13 +66,17 @@ rule to public repos. All the data in it is fake.
 
 - **In the Copilot app:** In the left sidebar, click **+** next to **Sessions**. The
   menu shows **Add from GitHub**, **Add from URL**, and **Add local folder or
-  repository**. Choose **Add from GitHub** and pick `<you>/globomantics-notes-demo`. Then open Terminal in the folder it cloned to.
+  repository**. Choose **Add from GitHub** and pick `<you>/globomantics-notes-demo`. Then open Terminal
+  in the folder it cloned to.
 - **Command:**
 
   ```bash
   gh repo clone globomantics-notes-demo
   cd globomantics-notes-demo
   ```
+
+  If you clone with the command, the Copilot app doesn't know about your clone yet. Step 6
+  adds it.
 
 ## 3. Run the setup script
 
@@ -142,27 +148,34 @@ the course, or stop it with Ctrl+C.
 
 ## 6. Set the Copilot app's starting state (person)
 
-1. **Mode and tool permissions:** In any session, click the mode button at the bottom left
-   of the prompt box. Under **Mode**, pick **Interactive**. Hover **Tool permissions** and
-   pick **Always ask**. (The same default is in **Settings** > **Sessions** > **Tool
-   permissions**, where it's called **Ask every time**.) A new session starts in the mode
-   of the last session you started, so check the mode each time.
-2. **Sandbox:** Click the gear at the bottom left (**Settings**). Under **Repositories**,
+1. **Add your clone:** If the app already lists **globomantics-notes-demo** under
+   **Sessions** in the left sidebar, skip this. Otherwise click **+** next to
+   **Sessions**, choose **Add local folder or repository**, and pick your clone's folder.
+2. **Start a setup session:** Click **+** next to **Sessions** and pick
+   **globomantics-notes-demo**. Leave **This computer**, and change **New worktree**
+   (below the prompt box) to **Current checkout**. Do this for every session in the
+   course: the sandbox settings and branches assume you work in your clone.
+3. **Trust prompt:** Send the setup session any short prompt, like `hi`. The first time a
+   session runs in your copy, the app asks **Trust the globomantics-notes-demo
+   repository?** Pick **Always trust globomantics-notes-demo**. The course videos are
+   recorded with the repo trusted. Trusting a repo lets its own configuration, hooks,
+   extensions, plugins, and MCP servers run code. Tools still follow your approval
+   settings. Only trust repos you know, like your own copy. If you picked **Skip for
+   now**, click **Review repository trust** on the session's banner to choose again.
+4. **Mode and tool permissions:** In the setup session, click the mode button at the
+   bottom left of the prompt box. Under **Mode**, pick **Interactive**. Hover **Tool
+   permissions** and pick **Always ask**. (The same default is in **Settings** >
+   **Sessions** > **Tool permissions**, where it's called **Ask every time**.) A new
+   session starts in the mode of the last session you started, so check the mode each
+   time.
+5. **Sandbox:** Click the gear at the bottom left (**Settings**). Under **Repositories**,
    click **globomantics-notes-demo**, then scroll to **Sandbox**. Set **Sandbox new
    sessions** off and leave the **Denied** list empty. Turn on **Outbound internet**,
    **Local network**, **Git credentials**, and **GitHub CLI credentials**.
-3. **Computer use:** In **Settings**, open **Computer Use** and turn off **Enable Computer
+6. **Computer use:** In **Settings**, open **Computer Use** and turn off **Enable Computer
    Use** and **Enable Browser Use**.
-4. **Sessions:** When you start a session for the course, pick **globomantics-notes-demo**,
-   leave **This computer**, and change **New worktree** (below the prompt box) to **Current
-   checkout**. The course's sandbox settings and branches assume you work in your clone.
-5. **Trust prompt:** The first time a session runs in your copy, the app asks **Trust the
-   globomantics-notes-demo repository?** Pick **Always trust globomantics-notes-demo**,
-   before you start the first clip. The course videos are recorded with the repo
-   trusted. Trusting a repo lets its own configuration, hooks, extensions, plugins, and
-   MCP servers run code. Tools still follow your approval settings. Only trust repos you
-   know, like your own copy. If you picked **Skip for now**, click **Review repository
-   trust** on the session's banner to choose again.
+7. **Clear the sidebar:** Right-click the setup session in the sidebar and pick
+   **Delete**, so your sidebar matches the videos.
 
 The course turns some of these on and off on purpose. Starting from these values means
 what you see matches the videos.
@@ -173,18 +186,30 @@ what you see matches the videos.
 - [ ] The setup script finished with every line `OK` (step 3).
 - [ ] The app runs at http://localhost:4200 (step 4).
 - [ ] Docker Desktop is running, and the GitHub MCP server is connected (step 5).
-- [ ] The Copilot app is set to Interactive and Always ask, the sandbox is off, and
-      Computer Use is off (step 6).
+- [ ] The Copilot app lists your clone and trusts it, is set to Interactive and Always
+      ask, the sandbox is off, and Computer Use is off (step 6).
 
 ## While you follow along
 
 - **Prompts:** every prompt the course types is in [PROMPTS.md](PROMPTS.md), in clip
   order, ready to copy.
+- **Every setting change happens on camera,** in the clip that needs it. Nothing changes
+  between clips. In order: 1.2 switches to Plan, 1.4 to Interactive, and 1.5 tries
+  Assisted and goes back to Always ask. 2.1 denies `demo-sensitive`, turns off the
+  internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
+  internet and credentials back on, and the sandbox stays on for the rest of the course.
+- **Each new session:** check **Current checkout** below the prompt box and
+  **Interactive** on the mode button before your first prompt.
+- **Coming back another day:** start Docker Desktop first. Your sessions and the app's
+  settings stay where the last clip left them, so pick up at the next clip.
 - **Your names:** where the course says "issue #1" or shows a folder like
   `~/_git/globomantics-notes-demo`, use your issue number and the folder your clone is in.
 - **Keep two sessions:** the one from clip 1.1 (clip 2.2 points back at it), and the one
   you start in clip 1.2 and use through 1.5 (Module 3 picks it up again in clip 3.1).
   Don't delete them.
+- **Before clip 3.3:** clip 3.2 ends with `git status` saying `working tree clean`. If
+  yours lists files, use the extra 3.2 prompt in PROMPTS.md first, or the branch switch
+  in 3.3 fails.
 - **Don't start over mid-course:** `setup.sh --reset` deletes the `tag-filtering` branch
   you commit in clip 1.5, and Module 3 builds on it. Save it for the end.
 - **The prepared branch is already there:** clip 3.3 switches to `feature/tag-filtering`.
