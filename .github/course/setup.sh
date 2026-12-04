@@ -35,7 +35,7 @@ step() { printf '\n%s\n' "$1"; }
 cd "$(git rev-parse --show-toplevel 2>/dev/null)" || fail "Run this from inside your clone of globomantics-notes-demo."
 
 step "Tools"
-command -v gh >/dev/null 2>&1 || fail "GitHub CLI (gh) not found. Install it (SETUP.md, What you need), then run: gh auth login"
+command -v gh >/dev/null 2>&1 || fail "GitHub CLI (gh) not found. Install it (SETUP.md, What you need), then run: gh auth login --hostname github.com --git-protocol https --web"
 gh api user >/dev/null 2>&1 || fail "GitHub CLI isn't signed in. Run: gh auth login --hostname github.com --git-protocol https --web"
 ok "GitHub CLI signed in as $(gh api user --jq .login)"
 node_version=$(node -v 2>/dev/null | sed 's/^v//') || true
@@ -62,6 +62,30 @@ git fetch --quiet --prune origin || fail "Couldn't fetch from $repo. Check that 
 step "Repository: $repo"
 
 gh api "repos/$repo" >/dev/null 2>&1 || fail "Couldn't find $repo on GitHub. Is 'origin' your copy?"
+[ "$(gh api "repos/$repo" --jq .permissions.admin 2>/dev/null)" = "true" ] \
+  || fail "$repo isn't your copy, or the GitHub CLI is signed in as another account ($(gh api user --jq .login)). Run this in the clone you made in SETUP.md step 2."
+
+step "Git sign-in and name"
+# Checks that git can push to your copy. A dry run pushes nothing.
+can_push() { GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never git push --dry-run --quiet origin refs/remotes/origin/main:refs/heads/main >/dev/null 2>&1; }
+if can_push; then
+  ok "Git can sign in to github.com and push to your copy"
+elif gh auth setup-git >/dev/null 2>&1 && can_push; then
+  ok "Set git to sign in with the GitHub CLI, so it can push to your copy"
+else
+  fail "Git can't sign in to push to your copy. Check that gh auth status shows the account that owns $repo, run: gh auth setup-git, then run this again."
+fi
+# Clips 1.5 and 3.5 commit, and git needs a name and email for that. If yours aren't
+# set, this sets them for this clone only, from your GitHub account.
+if [ -n "$(git config user.name)" ] && [ -n "$(git config user.email)" ]; then
+  ok "Git commits as $(git config user.name) <$(git config user.email)>"
+else
+  gh_user=$(gh api user --jq '[.login, (.id|tostring), (.name // .login)] | join("\t")')
+  gh_login=$(printf '%s' "$gh_user" | cut -f1); gh_id=$(printf '%s' "$gh_user" | cut -f2); gh_name=$(printf '%s' "$gh_user" | cut -f3)
+  [ -n "$(git config user.name)" ] || git config user.name "$gh_name"
+  [ -n "$(git config user.email)" ] || git config user.email "$gh_id+$gh_login@users.noreply.github.com"
+  ok "Set this clone's commit name and email from your GitHub account: $(git config user.name) <$(git config user.email)>"
+fi
 
 if $RESET; then
   step "Start over (--reset)"
@@ -77,10 +101,11 @@ if $RESET; then
 fi
 
 if $RESET; then
-  FROM_SETUP_SH=1 bash .github/course/setup-github.sh --start-over || problems=$((problems + 1))
+  FROM_SETUP_SH=1 bash .github/course/setup-github.sh --start-over
 else
-  FROM_SETUP_SH=1 bash .github/course/setup-github.sh || problems=$((problems + 1))
+  FROM_SETUP_SH=1 bash .github/course/setup-github.sh
 fi
+problems=$((problems + $?))
 git fetch --quiet --prune origin
 
 if $RESET; then
@@ -109,23 +134,14 @@ fi
 if git rev-parse --verify --quiet origin/feature/tag-filtering >/dev/null \
   && git merge-base --is-ancestor origin/main origin/feature/tag-filtering 2>/dev/null; then
   ok "feature/tag-filtering is on top of main, ready for the last clips"
-  if [ "$(git branch --show-current)" != "feature/tag-filtering" ] \
-    && git rev-parse --verify --quiet refs/heads/feature/tag-filtering >/dev/null; then
-    git branch --quiet -f feature/tag-filtering origin/feature/tag-filtering
+  if [ "$(git branch --show-current)" != "feature/tag-filtering" ]; then
+    git branch --quiet -f --track feature/tag-filtering origin/feature/tag-filtering
   fi
 else
   warn "feature/tag-filtering isn't on top of your main. See the warnings above."
 fi
 
 step "Your clone"
-can_push() { GIT_TERMINAL_PROMPT=0 git push --dry-run --quiet origin main >/dev/null 2>&1; }
-if can_push; then
-  ok "Git can sign in to github.com and push to your copy"
-elif gh auth setup-git >/dev/null 2>&1 && can_push; then
-  ok "Set git to sign in with the GitHub CLI, so it can push to your copy"
-else
-  warn "Git can't sign in to push to your copy, and the last clip pushes. Run: gh auth setup-git, then run this again."
-fi
 if [ -n "$(git status --porcelain)" ]; then
   warn "You have uncommitted changes. Commit or discard them, then run this again."
 else
@@ -133,7 +149,8 @@ else
 fi
 if npm ci --no-audit --no-fund --loglevel=error >/dev/null; then ok "Installed packages (npm ci)"; else fail "npm ci failed"; fi
 if npm test >/tmp/globomantics-unit.log 2>&1; then
-  count=$(sed 's/\x1b\[[0-9;]*m//g' /tmp/globomantics-unit.log | grep -Eo 'Tests +[0-9]+ passed' | grep -Eo '[0-9]+' | tail -n 1)
+  esc=$(printf '\033')
+  count=$(sed "s/${esc}\[[0-9;]*m//g" /tmp/globomantics-unit.log | grep -Eo 'Tests +[0-9]+ passed' | grep -Eo '[0-9]+' | tail -n 1)
   ok "Unit tests pass${count:+ ($count tests)}"
 else
   warn "Unit tests failed. See /tmp/globomantics-unit.log"
@@ -155,7 +172,7 @@ if $RESET; then
 The script can't reset these. Do them in the Copilot app and the browser:
   [ ] Delete old sessions: right-click each in the sidebar, then Delete
   [ ] Tool permissions back on Always ask, and the Sandbox settings below
-  [ ] In the running app, click Reset sample notes, then Reset
+  [ ] Start the app again (npm start), then click Reset sample notes, then Reset
 EOF
 fi
 cat <<'EOF'
