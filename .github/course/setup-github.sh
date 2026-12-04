@@ -189,6 +189,6 @@ fi
 
 if [ "$problems" -gt 0 ]; then
   [ -n "${FROM_SETUP_SH:-}" ] || printf '\nDone, with %s warning(s) above.\n' "$problems"
-  exit 1
+  exit "$problems"
 fi
 [ -n "${FROM_SETUP_SH:-}" ] || printf '\nDone.\n'

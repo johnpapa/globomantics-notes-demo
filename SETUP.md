@@ -6,8 +6,9 @@ state as the course videos, so you can do every step you see.
 
 A setup script does most of the work. Only the steps marked **(person)** need you:
 signing in to GitHub, starting Docker, and the Copilot app's own settings. The course
-itself only uses the Copilot app; the GitHub CLI is just for this setup. You can follow this file
-yourself, or hand it to an AI agent (Claude, Cursor, GitHub Copilot, or another).
+itself uses the Copilot app and a web browser. The GitHub CLI is for this setup, but keep it
+signed in: git uses it to push in the last clip. You can follow this file yourself, or hand
+it to an AI agent (Claude, Cursor, GitHub Copilot, or another).
 
 Fictional names only. No affiliation with or endorsement by any real company.
 
@@ -20,11 +21,12 @@ Install these before you start:
   to the latest version. Menus can move between versions.
 - **A web browser** signed in to github.com with the same account. Some clips use it.
 - **Git.** On a Mac, run `git --version`; if macOS offers to install the command line
-  developer tools, accept.
+  developer tools, accept. On Windows, install Git for Windows (`winget install --id
+Git.Git`), which includes Git Bash.
 - **Node.js 24.15.0 or later on 24.x** (recommended), **22.22.3 or later on 22.x**, or
   **26 or later**, with npm 10 or later. Angular CLI 22 doesn't support Node 23 or 25.
-  Check with `node -v`.
-- **Docker Desktop.** Step 5 starts it. The GitHub MCP server used in the course runs in
+  Check with `node -v`, and install it from https://nodejs.org if needed.
+- **Docker Desktop**, from https://www.docker.com/products/docker-desktop/. Step 5 starts it. The GitHub MCP server used in the course runs in
   a Docker container, so it can't connect while Docker is stopped.
 - **GitHub CLI** (`gh`). On a Mac, run `brew install gh`, or use the installer from
   https://cli.github.com. On Windows, run `winget install --id GitHub.cli`, then open a new
@@ -37,9 +39,12 @@ comes with Git for Windows.
 
 If a person asked you to run this setup:
 
-- Do steps 1 to 4. Step 1 needs the person: run it, and tell them the one-time code it
-  prints and to finish signing in in their browser. Stop and tell the person if a step
-  fails. One `WARN` is fine: Docker isn't running (tell the person to start Docker
+- Do steps 1 to 4. Step 1 needs the person, and its command doesn't finish until they
+  approve. Run it where you can read its output while it runs (for example, in the
+  background), tell them the one-time code and the URL it prints
+  (https://github.com/login/device), and wait for it to finish before step 2. If you can
+  only read a command's output after it ends, ask the person to run step 1 in their own
+  terminal. Stop and tell the person if a step fails. One `WARN` is fine: Docker isn't running (tell the person to start Docker
   Desktop).
 - In step 4, start `npm start` in the background, check that http://localhost:4200
   loads, and leave it running.
@@ -56,29 +61,34 @@ If a person asked you to run this setup:
 gh auth login --hostname github.com --git-protocol https --web
 ```
 
-It prints a one-time code and opens your browser. Enter the code and approve. If it asks
-**Authenticate Git with your GitHub credentials?**, answer **Yes**: the last clip pushes a
-branch, and this lets git sign in. Skip this step if `gh auth status` already says you're
-signed in to github.com.
+It first asks **Authenticate Git with your GitHub credentials?** Answer **Yes**: the last
+clip pushes a branch, and this lets git sign in. Then it prints a one-time code. Press
+Enter to open your browser, sign in with the account you use in the Copilot app, enter the
+code, and approve. Skip this step only if `gh auth status` already shows you signed in to
+github.com with that same account.
 
 ## 2. Create your copy and clone it (person or agent)
 
 The course needs both branches, `main` and `feature/tag-filtering`, so the copy includes
 all branches. It's **public** because free GitHub accounts can only add the course's
 branch rule to public repos. All the data in it is fake. The course keeps its clone in
-`~/_git`:
+`~/_git`. If `~/_git/globomantics-notes-demo` already exists (for example, a clone you used
+to read this file), move it aside first: `mv ~/_git/globomantics-notes-demo
+~/_git/globomantics-notes-demo-old`.
 
 ```bash
 mkdir -p ~/_git && cd ~/_git
-gh repo create globomantics-notes-demo --public \
+gh repo create globomantics-notes-demo --public --clone \
   --template johnpapa/globomantics-notes-demo --include-all-branches
-gh repo clone globomantics-notes-demo
 cd globomantics-notes-demo
 ```
 
-If the clone comes back empty, GitHub was still making your copy: wait a few seconds, run
-`cd ~/_git && rm -rf globomantics-notes-demo`, and clone again. The Copilot app doesn't
-know about your clone yet; step 6 adds it.
+If `gh repo create` says the name already exists on your account, rename that repo on
+github.com (**Settings**, **General**, **Repository name**) and run these again. If the
+clone comes back empty, GitHub was still making your copy. Wait a few seconds, then run
+`cd ~/_git && rm -rf globomantics-notes-demo && gh repo clone globomantics-notes-demo && cd
+globomantics-notes-demo`. The Copilot app doesn't know about your clone yet; step 6 adds
+it.
 
 ## 3. Run the setup script
 
@@ -92,7 +102,8 @@ Add `--e2e` to also run the end-to-end tests (the first run downloads Chromium).
 to run again; it only adds what's missing. It:
 
 - checks your Node version, that Docker is running, and that git can sign in to push to
-  your copy (the last clip pushes)
+  your copy (the last clip pushes). If git has no name and email for commits, it sets
+  them for this clone from your GitHub account (clips 1.5 and 3.5 commit).
 - turns on Issues and Actions in your copy, if they're off
 - puts `feature/tag-filtering` on top of your `main`. A copy made from a template doesn't
   share history between its branches, and GitHub can't open a pull request between
@@ -128,7 +139,8 @@ npm start
 
 **Check:** http://localhost:4200 shows eight starter notes and the footer line "Fictional
 names only. No affiliation with or endorsement by any real company." Leave it running for
-the course, or stop it with Ctrl+C.
+the course, or stop it with Ctrl+C. Stop it before you run the setup script again, because
+the script reinstalls packages.
 
 ## 5. Start Docker and check the GitHub MCP server (person)
 
@@ -200,9 +212,14 @@ what you see matches the videos.
   internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
   internet and credentials back on, and the sandbox stays on for the rest of the course.
 - **Each new session:** check **Current checkout** below the prompt box and
-  **Interactive** on the mode button before your first prompt.
+  **Interactive** on the mode button before your first prompt. If the session header says
+  **Worktree ready**, it's on New worktree: delete that session and start it again.
+- **Which session each clip uses:** 1.1, 1.2, 2.2, 2.3 and 3.3 start a new session. 1.3 to
+  1.5, 3.1 and 3.2 carry on in the clip 1.2 session; 2.4 in the 2.3 session; 3.4 and 3.5
+  in the 3.3 session.
 - **Coming back another day:** start Docker Desktop first. Your sessions and the app's
-  settings stay where the last clip left them, so pick up at the next clip.
+  settings stay where the last clip left them, so pick up at the next clip, in the
+  session above.
 - **Your names:** where the course says "issue #1" or shows a folder like
   `~/_git/globomantics-notes-demo`, use your issue number and the folder your clone is in.
 - **Keep two sessions:** the one from clip 1.1 (clip 2.2 points back at it), and the one
@@ -214,7 +231,7 @@ what you see matches the videos.
 - **Don't start over mid-course:** `setup.sh --reset` deletes the `tag-filtering` branch
   you commit in clip 1.5, and Module 3 builds on it. Save it for the end.
 - **The prepared branch is already there:** clip 3.3 switches to `feature/tag-filtering`.
-  Step 3 put it on top of your `main`, so there's nothing to build.
+  Step 3 put it on top of your `main` and made a local copy, so there's nothing to build.
 - **Copilot varies from run to run:** its wording, the number of approval cards, and
   whether it edits files with a script or its own edit tool can differ from the video.
   Read each card and carry on. If clip 1.1's "I own this repo" prompt is refused, start a
@@ -223,9 +240,10 @@ what you see matches the videos.
   the plan._ in 1.4, pick **A) Approve and implement this plan**, then **Continue**. If a
   **Run outside the sandbox?** prompt appears in 2.2, click **Cancel**. On any card, pick
   the option that runs it once, never an **Always allow** option.
-- **Browser tab:** clip 1.1 switches to your copy's **Code** page on github.com, and clip
-  2.5 to `.github/copilot-instructions.md` there. Open your copy in a browser tab before
-  clip 1.1.
+- **Browser tabs:** before clip 1.1, open your copy's **Code** page on github.com in a
+  browser tab (1.1 opens `.github/copilot-instructions.md` from there). Do clip 2.4's
+  token steps in a second tab, so the first still shows `copilot-instructions.md` for
+  clip 2.5.
 - **GitHub may ask for your password** before showing the token page in clip 2.4. That's
   normal, and it isn't in the video.
 - **The last pull request stays blocked:** clip 3.5 opens a pull request that needs
@@ -234,7 +252,8 @@ what you see matches the videos.
 
 ## Start over
 
-To go back to the clean course start at any point, run this from the root of your clone:
+To go back to the clean course start at any point, stop the app first (Ctrl+C in the
+window running `npm start`). Then run this from the root of your clone:
 
 ```bash
 bash .github/course/setup.sh --reset
@@ -251,4 +270,4 @@ It asks you to type `yes` first, because it discards work:
 
 Then it runs the usual setup checks. It prints three things it can't reset: delete old
 sessions in the Copilot app, set Tool permissions and the sandbox back (step 6), and
-click **Reset sample notes** in the app.
+start the app again with `npm start` and click **Reset sample notes**.

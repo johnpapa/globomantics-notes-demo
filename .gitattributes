@@ -1,0 +1,2 @@
+# Keep LF line endings on every OS. Git Bash on Windows can't run .sh files with CRLF.
+* text=auto eol=lf
