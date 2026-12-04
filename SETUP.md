@@ -45,7 +45,9 @@ every command below there, not in PowerShell or Command Prompt. In Git Bash, `~/
 If a person asked you to run this setup:
 
 - Do steps 1 to 4. On Windows, run every command in Git Bash, not PowerShell or WSL. From
-  PowerShell: `& "$env:ProgramFiles\Git\bin\bash.exe" -lc '<command>'`.
+  PowerShell: `& "$env:ProgramFiles\Git\bin\bash.exe" -lc '<command>'`. Each call starts
+  a new shell, so once the clone exists, begin `<command>` with
+  `cd ~/_git/globomantics-notes-demo &&`.
 - Step 1 needs the person. If `gh auth status` already shows an account, ask the person
   whether it's the one their Copilot app uses before you skip step 1. The command doesn't
   finish until they approve: run it where you can read its output while it runs (for
