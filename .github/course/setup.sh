@@ -4,7 +4,8 @@
 # Run it from the root of your clone:   bash .github/course/setup.sh
 # Add --e2e to also run the Playwright end-to-end tests.
 # Add --reset to put your clone back to the clean course start first (see "Start
-# over" in SETUP.md), then run the usual setup.
+# over" in SETUP.md), then run the usual setup. It asks you to type yes first;
+# add --yes as well to skip that question.
 #
 # It's safe to run more than once. It only adds what's missing, and it never
 # changes a branch rule that already exists. It needs git, Node, npm, and the
@@ -18,11 +19,13 @@ set -uo pipefail
 
 RUN_E2E=false
 RESET=false
+ASSUME_YES=false
 for arg in "$@"; do
   case "$arg" in
     --e2e) RUN_E2E=true ;;
     --reset) RESET=true ;;
-    *) echo "Unknown option: $arg (use --e2e and/or --reset)"; exit 1 ;;
+    --yes) ASSUME_YES=true ;;
+    *) echo "Unknown option: $arg (use --e2e, --reset, and/or --yes)"; exit 1 ;;
   esac
 done
 
@@ -99,11 +102,14 @@ if $RESET; then
   echo "    - In this clone: discards all uncommitted changes and untracked files,"
   echo "      deletes local branches except main and feature/tag-filtering, and"
   echo "      resets both of those to match GitHub."
-  if [ -t 0 ]; then
+  if $ASSUME_YES; then
+    answer=yes
+    echo "  --yes given, so not asking."
+  elif [ -t 0 ]; then
     read -r -p "  Type yes to continue: " answer
   else
     answer=
-    echo "  This needs a terminal where you can type yes."
+    echo "  This needs a terminal where you can type yes, or add --yes."
   fi
   [ "$answer" = "yes" ] || fail "Reset canceled. Nothing was changed."
 fi

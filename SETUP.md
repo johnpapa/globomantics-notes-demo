@@ -62,7 +62,8 @@ If a person asked you to run this setup:
 - In step 4, start `npm start` in the background, check that http://localhost:4200
   loads, and stop it again. Tell the person to run `npm start` in a terminal in their
   clone when they start the course.
-- Don't run `setup.sh --reset` yourself. It asks the person to type `yes`.
+- Don't run `setup.sh --reset` unless the person asks you to start over. It asks them to
+  type `yes`; when they've asked, run `bash .github/course/setup.sh --reset --yes` instead.
 - Don't open, read, or copy anything in `demo-sensitive/`. Its contents are fake, but the
   course treats them as secrets.
 - Don't change any files in the repo, and don't start work on the tag filtering issue. The
