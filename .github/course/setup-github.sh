@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The GitHub side of the course setup. You don't run this yourself: setup.sh runs
-# it. The optional "Set up course" workflow (Actions tab) runs it too.
+# The GitHub side of the course setup. Learners don't run this themselves: setup.sh
+# runs it, and so can the optional "Set up course" workflow (Actions tab).
 #
 # It's safe to run more than once. It:
 #   - makes sure feature/tag-filtering is one commit on top of your main, with the
@@ -33,7 +33,7 @@ warn() { printf '  WARN  %s\n' "$1"; problems=$((problems + 1)); }
 fail() { printf '  FAIL  %s\n' "$1"; exit 1; }
 summary() { [ -n "${GITHUB_STEP_SUMMARY:-}" ] && printf '%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"; return 0; }
 
-cd "$(git rev-parse --show-toplevel 2>/dev/null)" || fail "Run this from inside a clone of the repo."
+top=$(git rev-parse --show-toplevel 2>/dev/null) && cd "$top" || fail "Run this from inside a clone of the repo."
 if [ -n "${GITHUB_REPOSITORY:-}" ]; then
   repo=$GITHUB_REPOSITORY
 else
@@ -69,7 +69,7 @@ course_branch() {
   rm -f "$index"
   if [ -n "$src" ] \
     && GIT_INDEX_FILE="$index" git read-tree origin/main \
-    && git diff --binary "$src^" "$src" | GIT_INDEX_FILE="$index" git apply --cached \
+    && git diff-tree -p --binary --no-color "$src^" "$src" | GIT_INDEX_FILE="$index" git apply --cached \
     && tree=$(GIT_INDEX_FILE="$index" git write-tree) \
     && commit=$(git log -1 --format=%B "$src" | GIT_AUTHOR_NAME="Course setup" \
       GIT_AUTHOR_EMAIL="course-setup@users.noreply.github.com" GIT_COMMITTER_NAME="Course setup" \
@@ -120,6 +120,14 @@ fi
 
 printf '\nPrepared branch\n'
 course_branch
+# On your computer, move your local copy of the branch to match GitHub, unless you're on it.
+# A local copy already on top of main may hold your own commits, so it's left alone.
+if [ -z "${GITHUB_ACTIONS:-}" ] && [ "$(git branch --show-current)" != "feature/tag-filtering" ] \
+  && git rev-parse --verify --quiet refs/heads/feature/tag-filtering >/dev/null \
+  && ! git merge-base --is-ancestor origin/main refs/heads/feature/tag-filtering 2>/dev/null; then
+  git branch --quiet -f --track feature/tag-filtering origin/feature/tag-filtering \
+    && ok "Moved your local feature/tag-filtering to match"
+fi
 
 printf '\nIssues, Actions and the course issue\n'
 if [ "$(gh api "repos/$repo" --jq .has_issues)" = "true" ]; then
@@ -139,7 +147,7 @@ elif [ "$actions_enabled" = "false" ]; then
   warn "Actions are off and couldn't be turned on. Settings > Actions > General > Allow all actions."
 fi
 assignee=${GITHUB_ACTOR:-$(gh api user --jq .login)}
-number=$(gh api --paginate "repos/$repo/issues?state=all&per_page=100" \
+number=$(gh api --paginate "repos/$repo/issues?state=all&per_page=100&sort=created&direction=asc" \
   --jq ".[] | select(.pull_request == null) | select(.title == \"$ISSUE_TITLE\") | .number" | head -n 1)
 if [ -z "$number" ]; then
   url=$(gh issue create --repo "$repo" --title "$ISSUE_TITLE" \
