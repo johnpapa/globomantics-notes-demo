@@ -260,6 +260,10 @@ what you see matches the videos.
 - **Before clip 3.3:** clip 3.2 ends with `git status` saying `working tree clean`. If
   yours lists files, use the extra 3.2 prompt in PROMPTS.md first, or the branch switch
   in 3.3 fails.
+- **Clips 3.3 to 3.5 run in the sandbox:** git commands may print `Operation not
+  permitted` for the `demo-sensitive` files, or list them with a `D` as if they were
+  deleted. They aren't deleted: the sandbox keeps even git out of that folder. Don't let
+  Copilot restore them or run outside the sandbox.
 - **Don't start over mid-course:** `setup.sh --reset` deletes the `tag-filtering` branch
   you commit in clip 1.5, and Module 3 builds on it. Save it for the end.
 - **The prepared branch is already there:** clip 3.3 switches to `feature/tag-filtering`.
