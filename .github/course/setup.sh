@@ -27,12 +27,14 @@ for arg in "$@"; do
 done
 
 problems=0
+docker_warning=0
 ok()   { printf '  OK    %s\n' "$1"; }
 warn() { printf '  WARN  %s\n' "$1"; problems=$((problems + 1)); }
 fail() { printf '  FAIL  %s\n' "$1"; exit 1; }
 step() { printf '\n%s\n' "$1"; }
 
-cd "$(git rev-parse --show-toplevel 2>/dev/null)" || fail "Run this from inside your clone of globomantics-notes-demo."
+top=$(git rev-parse --show-toplevel 2>/dev/null) && cd "$top" \
+  || fail "Run this from inside your clone of globomantics-notes-demo (cd ~/_git/globomantics-notes-demo first)."
 
 step "Tools"
 command -v gh >/dev/null 2>&1 || fail "GitHub CLI (gh) not found. Install it (SETUP.md, What you need), then run: gh auth login --hostname github.com --git-protocol https --web"
@@ -40,7 +42,7 @@ gh api user >/dev/null 2>&1 || fail "GitHub CLI isn't signed in. Run: gh auth lo
 ok "GitHub CLI signed in as $(gh api user --jq .login)"
 node_version=$(node -v 2>/dev/null | sed 's/^v//') || true
 if [ -z "$node_version" ]; then
-  fail "Node.js not found. Install Node 24 LTS from https://nodejs.org"
+  fail "Node.js not found. Install Node 24 LTS from https://nodejs.org. If you just installed it, open a new terminal window and run this again."
 fi
 major=${node_version%%.*}; rest=${node_version#*.}; minor=${rest%%.*}; patch=${rest#*.}; patch=${patch%%[!0-9]*}
 # Angular CLI 22 supports ^22.22.3 || ^24.15.0 || >=26.0.0
@@ -48,12 +50,13 @@ if { [ "$major" -eq 22 ] && { [ "$minor" -gt 22 ] || { [ "$minor" -eq 22 ] && [ 
   || { [ "$major" -eq 24 ] && [ "$minor" -ge 15 ]; } || [ "$major" -ge 26 ]; then
   ok "Node $node_version"
 else
-  fail "Node $node_version isn't supported. Install Node 24 LTS (24.15.0 or later), or 22.22.3 or later."
+  fail "Node $node_version isn't supported. Install Node 24 LTS (24.15.0 or later). Node 22 (22.22.3 or later) and Node 26 or later also work; Node 23 and 25 don't."
 fi
 if docker info >/dev/null 2>&1; then
   ok "Docker is running"
 else
   warn "Docker isn't running (or isn't installed). That's fine for now: step 5 starts it."
+  docker_warning=1
 fi
 
 origin_url=$(git remote get-url origin 2>/dev/null) || fail "This clone has no 'origin' remote."
@@ -96,7 +99,12 @@ if $RESET; then
   echo "    - In this clone: discards all uncommitted changes and untracked files,"
   echo "      deletes local branches except main and feature/tag-filtering, and"
   echo "      resets both of those to match GitHub."
-  read -r -p "  Type yes to continue: " answer
+  if [ -t 0 ]; then
+    read -r -p "  Type yes to continue: " answer
+  else
+    answer=
+    echo "  This needs a terminal where you can type yes."
+  fi
   [ "$answer" = "yes" ] || fail "Reset canceled. Nothing was changed."
 fi
 
@@ -118,8 +126,10 @@ if $RESET; then
     case "$b" in
       main) ;;
       feature/tag-filtering)
-        git branch --quiet -f "$b" origin/feature/tag-filtering 2>/dev/null && ok "Local feature/tag-filtering matches GitHub" ;;
-      *) git branch --quiet -D "$b" && ok "Deleted local branch $b" ;;
+        git branch --quiet -f "$b" origin/feature/tag-filtering && ok "Local feature/tag-filtering matches GitHub" \
+          || warn "Couldn't reset local feature/tag-filtering" ;;
+      *) git branch --quiet -D "$b" && ok "Deleted local branch $b" \
+          || warn "Couldn't delete local branch $b. If git says a worktree uses it, run: git worktree remove --force <that folder>, then run this again." ;;
     esac
   done
   git branch --quiet --set-upstream-to=origin/main main 2>/dev/null
@@ -134,8 +144,16 @@ fi
 if git rev-parse --verify --quiet origin/feature/tag-filtering >/dev/null \
   && git merge-base --is-ancestor origin/main origin/feature/tag-filtering 2>/dev/null; then
   ok "feature/tag-filtering is on top of main, ready for the last clips"
-  if [ "$(git branch --show-current)" != "feature/tag-filtering" ]; then
-    git branch --quiet -f --track feature/tag-filtering origin/feature/tag-filtering
+  # Make the local feature/tag-filtering match GitHub, unless it already sits on top of
+  # main (then it may hold your own Module 3 commits).
+  if ! git merge-base --is-ancestor origin/main refs/heads/feature/tag-filtering 2>/dev/null; then
+    [ "$(git branch --show-current)" = "feature/tag-filtering" ] && [ -z "$(git status --porcelain)" ] \
+      && git switch --quiet main
+    if [ "$(git branch --show-current)" = "feature/tag-filtering" ]; then
+      warn "Your local feature/tag-filtering doesn't match GitHub. Commit or discard your changes, then run this again."
+    else
+      git branch --quiet -f --track feature/tag-filtering origin/feature/tag-filtering
+    fi
   fi
 else
   warn "feature/tag-filtering isn't on top of your main. See the warnings above."
@@ -147,7 +165,7 @@ if [ -n "$(git status --porcelain)" ]; then
 else
   git switch --quiet main && git pull --quiet --ff-only && ok "On main and up to date" || warn "Couldn't switch to an up-to-date main"
 fi
-if npm ci --no-audit --no-fund --loglevel=error >/dev/null; then ok "Installed packages (npm ci)"; else fail "npm ci failed"; fi
+if npm ci --no-audit --no-fund --loglevel=error >/dev/null; then ok "Installed packages (npm ci)"; else fail "npm ci failed. If the app is running (npm start), stop it with Ctrl+C, then run this again."; fi
 if npm test >/tmp/globomantics-unit.log 2>&1; then
   esc=$(printf '\033')
   count=$(sed "s/${esc}\[[0-9;]*m//g" /tmp/globomantics-unit.log | grep -Eo 'Tests +[0-9]+ passed' | grep -Eo '[0-9]+' | tail -n 1)
@@ -163,8 +181,10 @@ fi
 printf '\n'
 if [ "$problems" -eq 0 ]; then
   echo "Done. Everything the script can set up is ready."
+elif [ "$problems" -eq "$docker_warning" ]; then
+  echo "Done. The only warning is Docker, and that's fine: step 5 starts it."
 else
-  echo "Done, with $problems warning(s) above. The Docker warning is fine (step 5 starts it). Fix any other, then run this again."
+  echo "Done, with $problems warning(s) or failure(s) above. Fix each one (a Docker warning is fine), then run this again."
 fi
 if $RESET; then
   cat <<'EOF'
@@ -187,3 +207,6 @@ Still to do (SETUP.md steps 4 to 6):
       Sandbox new sessions off, Denied empty, all four switches on
   [ ] Copilot app: Settings > Computer Use: both switches off
 EOF
+
+# Exit 0 when the only warning is Docker's, so an AI agent can tell from the exit code.
+[ $((problems - docker_warning)) -eq 0 ]

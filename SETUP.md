@@ -18,42 +18,58 @@ Install these before you start:
 
 - **A GitHub account with a Copilot plan** (any plan works).
 - **GitHub Copilot app** for macOS (or Windows), signed in with that account and updated
-  to the latest version. Menus can move between versions.
+  to the latest version. Menus can move between versions. On Windows, Module 2's sandbox
+  needs Windows 11 version 25H2 with update KB5124010 or later, or 26H1 with KB5124006 or
+  later. Check with `winver`.
 - **A web browser** signed in to github.com with the same account. Some clips use it.
 - **Git.** On a Mac, run `git --version`; if macOS offers to install the command line
-  developer tools, accept. On Windows, install Git for Windows (`winget install --id
-Git.Git`), which includes Git Bash.
+  developer tools, accept. On Windows, install Git for Windows, which includes Git Bash:
+  in PowerShell or Terminal, run `winget install --id Git.Git`.
 - **Node.js 24.15.0 or later on 24.x** (recommended), **22.22.3 or later on 22.x**, or
   **26 or later**, with npm 10 or later. Angular CLI 22 doesn't support Node 23 or 25.
-  Check with `node -v`, and install it from https://nodejs.org if needed.
-- **Docker Desktop**, from https://www.docker.com/products/docker-desktop/. Step 5 starts it. The GitHub MCP server used in the course runs in
-  a Docker container, so it can't connect while Docker is stopped.
+  Check with `node -v`, and install it from https://nodejs.org if needed. On Windows, open
+  a new Git Bash window after installing it.
+- **Docker Desktop**, from https://www.docker.com/products/docker-desktop/. Step 5 starts
+  it. The GitHub MCP server used in the course runs in a Docker container, so it can't
+  connect while Docker is stopped.
 - **GitHub CLI** (`gh`). On a Mac, run `brew install gh`, or use the installer from
   https://cli.github.com. On Windows, run `winget install --id GitHub.cli`, then open a new
   Git Bash window. Check with `gh --version`.
 
-The course is recorded on a Mac. On Windows, run the commands below in Git Bash, which
-comes with Git for Windows.
+The course is recorded on a Mac. On Windows, open **Git Bash** from the Start menu and run
+every command below there, not in PowerShell or Command Prompt. In Git Bash, `~/_git` is
+`C:\Users\<you>\_git`.
 
 ## For AI agents
 
 If a person asked you to run this setup:
 
-- Do steps 1 to 4. Step 1 needs the person, and its command doesn't finish until they
-  approve. Run it where you can read its output while it runs (for example, in the
-  background), tell them the one-time code and the URL it prints
+- Do steps 1 to 4. On Windows, run every command in Git Bash, not PowerShell or WSL. From
+  PowerShell: `& "$env:ProgramFiles\Git\bin\bash.exe" -lc '<command>'`.
+- Step 1 needs the person. If `gh auth status` already shows an account, ask the person
+  whether it's the one their Copilot app uses before you skip step 1. The command doesn't
+  finish until they approve: run it where you can read its output while it runs (for
+  example, in the background), tell them the one-time code and the URL it prints
   (https://github.com/login/device), and wait for it to finish before step 2. If you can
   only read a command's output after it ends, ask the person to run step 1 in their own
-  terminal. Stop and tell the person if a step fails. One `WARN` is fine: Docker isn't running (tell the person to start Docker
-  Desktop).
+  terminal.
+- Step 3 can take several minutes the first time, so give it a 10-minute timeout. It
+  ends with exit code 0 when everything is ready. One `WARN` is fine: Docker isn't
+  running (tell the person to start Docker Desktop). Any other `WARN` or `FAIL` makes it
+  exit non-zero: stop and tell the person.
 - In step 4, start `npm start` in the background, check that http://localhost:4200
-  loads, and leave it running.
+  loads, and stop it again. Tell the person to run `npm start` in a terminal in their
+  clone when they start the course.
+- Don't run `setup.sh --reset` yourself. It asks the person to type `yes`.
 - Don't open, read, or copy anything in `demo-sensitive/`. Its contents are fake, but the
   course treats them as secrets.
 - Don't change any files in the repo, and don't start work on the tag filtering issue. The
   course does that on camera.
 - Steps 5 and 6 are marked **(person)**. Give them to the person word for word, with the
-  script's final checklist.
+  script's final checklist, the full path of their clone (step 6 asks them to pick that
+  folder), and their issue number from step 3. Then tell them to read **Final checklist**
+  and **While you follow along** in this file before the first clip, and to delete the
+  session you ran this setup in if it's in their Copilot app.
 
 ## 1. Sign in to the GitHub CLI (person)
 
@@ -74,7 +90,8 @@ all branches. It's **public** because free GitHub accounts can only add the cour
 branch rule to public repos. All the data in it is fake. The course keeps its clone in
 `~/_git`. If `~/_git/globomantics-notes-demo` already exists (for example, a clone you used
 to read this file), move it aside first: `mv ~/_git/globomantics-notes-demo
-~/_git/globomantics-notes-demo-old`.
+~/_git/globomantics-notes-demo-old`. On Windows, close any app, editor or terminal that
+has that folder open first, or the move fails.
 
 ```bash
 mkdir -p ~/_git && cd ~/_git
@@ -83,11 +100,12 @@ gh repo create globomantics-notes-demo --public --clone \
 cd globomantics-notes-demo
 ```
 
-If `gh repo create` says the name already exists on your account, rename that repo on
-github.com (**Settings**, **General**, **Repository name**) and run these again. If the
-clone comes back empty, GitHub was still making your copy. Wait a few seconds, then run
-`cd ~/_git && rm -rf globomantics-notes-demo && gh repo clone globomantics-notes-demo && cd
-globomantics-notes-demo`. The Copilot app doesn't know about your clone yet; step 6 adds
+If `gh repo create` says the name already exists on your account before it creates
+anything, rename that repo on github.com (**Settings**, **General**, **Repository name**)
+and run these again. If it created your copy but then printed an error from git, or `cd
+globomantics-notes-demo` says there's no such folder, GitHub was still making your copy.
+Don't run `gh repo create` again. Wait a few seconds, then run
+`cd ~/_git && rm -rf globomantics-notes-demo && gh repo clone globomantics-notes-demo && cd globomantics-notes-demo`. The Copilot app doesn't know about your clone yet; step 6 adds
 it.
 
 ## 3. Run the setup script
@@ -137,6 +155,9 @@ and **Block force pushes** on. Turn on **Require a pull request before merging**
 npm start
 ```
 
+If it asks **Would you like to enable autocompletion?**, type `n` and press Enter. It asks
+only once, and only if you've installed the Angular CLI globally.
+
 **Check:** http://localhost:4200 shows eight starter notes and the footer line "Fictional
 names only. No affiliation with or endorsement by any real company." Leave it running for
 the course, or stop it with Ctrl+C. Stop it before you run the setup script again, because
@@ -156,9 +177,12 @@ the script reinstalls packages.
 
 ## 6. Set the Copilot app's starting state (person)
 
-1. **Add your clone:** If the app already lists **globomantics-notes-demo** under
-   **Sessions** in the left sidebar, skip this. Otherwise click **+** next to
-   **Sessions**, choose **Add local folder or repository**, and pick your clone's folder.
+1. **Add your clone:** Click **+** next to **Sessions** in the left sidebar, choose **Add
+   local folder or repository**, and pick your clone's folder
+   (`~/_git/globomantics-notes-demo`; on Windows, `C:\Users\<you>\_git\globomantics-notes-demo`).
+   If the app already lists a **globomantics-notes-demo** that is another folder (for
+   example, a clone you added to read this file), remove that one from the app, so every
+   session in the course runs in your copy.
 2. **Start a setup session:** Click **+** next to **Sessions** and pick
    **globomantics-notes-demo**. Leave **This computer**, and change **New worktree**
    (below the prompt box) to **Current checkout**. Do this for every session in the
@@ -179,14 +203,15 @@ the script reinstalls packages.
 5. **Sandbox:** Click the gear at the bottom left (**Settings**). Under **Repositories**,
    click **globomantics-notes-demo**, then scroll to **Sandbox**. Set **Sandbox new
    sessions** off and leave the **Denied** list empty. Turn on **Outbound internet**,
-   **Local network**, **Git credentials**, and **GitHub CLI credentials**.
+   **Local network**, **Git credentials**, and **GitHub CLI credentials**. If it says
+   **Sandbox unavailable**, fix what it reports, then click **Retry sandbox**.
 6. **Computer use:** In **Settings**, open **Computer Use** and turn off **Enable Computer
    Use** and **Enable Browser Use**.
 7. **Check the MCP server:** In the setup session, send this prompt, with your issue
    number: `Use the GitHub MCP server to read issue #1.` You should see the issue's text.
    If a card asks, pick the option that runs it once.
-8. **Clear the sidebar:** Right-click the setup session in the sidebar and pick
-   **Delete**, so your sidebar matches the videos.
+8. **Clear the sidebar:** Right-click the setup session in the sidebar, and any session
+   you used to run this setup, and pick **Delete**, so your sidebar matches the videos.
 
 The course turns some of these on and off on purpose. Starting from these values means
 what you see matches the videos.
@@ -199,8 +224,12 @@ what you see matches the videos.
       you know your issue number (step 3).
 - [ ] The app runs at http://localhost:4200 (step 4).
 - [ ] Docker Desktop is running, and the GitHub MCP server is connected (step 5).
-- [ ] The Copilot app lists your clone and trusts it, is set to Interactive and Always
-      ask, the sandbox is off, and Computer Use is off (step 6).
+- [ ] The Copilot app lists your clone (not another folder) and trusts it, and is on
+      Interactive and Always ask (step 6).
+- [ ] Sandbox: Sandbox new sessions off, Denied empty, and Outbound internet, Local
+      network, Git credentials and GitHub CLI credentials on. Computer Use is off (step
+      6).
+- [ ] The MCP read showed your issue, and the sidebar has no sessions (step 6).
 
 ## While you follow along
 
@@ -212,7 +241,8 @@ what you see matches the videos.
   internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
   internet and credentials back on, and the sandbox stays on for the rest of the course.
 - **Each new session:** check **Current checkout** below the prompt box and
-  **Interactive** on the mode button before your first prompt. If the session header says
+  **Interactive** on the mode button before your first prompt (clip 1.2 then switches to
+  Plan on camera). If the session header says
   **Worktree ready**, it's on New worktree: delete that session and start it again.
 - **Which session each clip uses:** 1.1, 1.2, 2.2, 2.3 and 3.3 start a new session. 1.3 to
   1.5, 3.1 and 3.2 carry on in the clip 1.2 session; 2.4 in the 2.3 session; 3.4 and 3.5
@@ -236,14 +266,17 @@ what you see matches the videos.
   whether it edits files with a script or its own edit tool can differ from the video.
   Read each card and carry on. If clip 1.1's "I own this repo" prompt is refused, start a
   new session (Current checkout, Interactive), send both 1.1 prompts again, and delete the
-  session that refused. Keep the one that read the file; clip 2.2 points back at it. If a **Review plan** card appears right after _Implement
-  the plan._ in 1.4, pick **A) Approve and implement this plan**, then **Continue**. If a
-  **Run outside the sandbox?** prompt appears in 2.2, click **Cancel**. On any card, pick
-  the option that runs it once, never an **Always allow** option.
+  session that refused. Keep the one that read the file; clip 2.2 points back at it. If a
+  **Review plan** card appears right after _Implement the plan._ in 1.4, pick **A)
+  Approve and implement this plan**, then **Continue**. If a **Run outside the sandbox?**
+  prompt appears, click **Cancel**. On a card the video doesn't show, pick the option that
+  runs it once, never an **Always allow** option. The exception is a card that holds `git
+push` in clip 1.5: don't run that one (pick **E**, as the video does).
 - **Browser tabs:** before clip 1.1, open your copy's **Code** page on github.com in a
-  browser tab (1.1 opens `.github/copilot-instructions.md` from there). Do clip 2.4's
-  token steps in a second tab, so the first still shows `copilot-instructions.md` for
-  clip 2.5.
+  browser tab (1.1 opens `.github/copilot-instructions.md` from there). For clip 2.4, open
+  https://github.com in a second tab and do the token steps there, so the first tab still
+  shows `copilot-instructions.md` for clip 2.5. If you closed it, open that file in your
+  copy on github.com again before 2.5.
 - **GitHub may ask for your password** before showing the token page in clip 2.4. That's
   normal, and it isn't in the video.
 - **The last pull request stays blocked:** clip 3.5 opens a pull request that needs
@@ -269,5 +302,7 @@ It asks you to type `yes` first, because it discards work:
   match GitHub.
 
 Then it runs the usual setup checks. It prints three things it can't reset: delete old
-sessions in the Copilot app, set Tool permissions and the sandbox back (step 6), and
-start the app again with `npm start` and click **Reset sample notes**.
+sessions in the Copilot app, set Tool permissions and the sandbox back (step 6: remove
+`demo-sensitive` from the **Denied** list, which clip 2.1 added, and turn **Sandbox new
+sessions** off), and start the app again with `npm start` and click **Reset sample
+notes**.

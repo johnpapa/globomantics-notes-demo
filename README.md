@@ -64,18 +64,18 @@ npm run build
 
 ## Project layout
 
-| Path                                       | What it is                                                                                   |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `src/app/app.ts`                           | Root component that wires the list and editor together                                       |
-| `src/app/notes/notes.service.ts`           | Notes state (signals) and `localStorage` persistence                                         |
-| `src/app/notes/notes-list/notes-list.ts`   | Notes list component                                                                         |
-| `src/app/notes/note-editor/note-editor.ts` | Note editor component                                                                        |
-| `src/app/confirm-dialog/confirm-dialog.ts` | Confirm dialog used for Delete and Reset sample notes                                        |
-| `demo-sensitive/`                          | Fake secrets and customer data for the sandbox demo (see its README)                         |
-| `.github/copilot-instructions.md`          | Repo guidance for Copilot. It is a request, not an enforced rule                             |
-| `e2e/`                                     | Playwright end-to-end tests                                                                  |
-| `SETUP.md`                                 | Set up your own copy for the course (for people and AI agents)                               |
-| `PROMPTS.md`                               | Every prompt the course types into the Copilot app, in clip order                            |
-| `.github/workflows/setup-course.yml`       | Optional: does the GitHub side of setup from the Actions tab (setup.sh does it for you)      |
-| `.github/course/`                          | The setup scripts, the course issue text, and the branch rule that SETUP.md uses             |
-| `.github/workflows/ci.yml`                 | Runs unit tests and a build (`build-and-test`) and Playwright tests (`e2e`) on pull requests |
+| Path                                       | What it is                                                                                                                                           |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/app.ts`                           | Root component that wires the list and editor together                                                                                               |
+| `src/app/notes/notes.service.ts`           | Notes state (signals) and `localStorage` persistence                                                                                                 |
+| `src/app/notes/notes-list/notes-list.ts`   | Notes list component                                                                                                                                 |
+| `src/app/notes/note-editor/note-editor.ts` | Note editor component                                                                                                                                |
+| `src/app/confirm-dialog/confirm-dialog.ts` | Confirm dialog used for Delete and Reset sample notes                                                                                                |
+| `demo-sensitive/`                          | Fake secrets and customer data for the sandbox demo (see its README)                                                                                 |
+| `.github/copilot-instructions.md`          | Repo guidance for Copilot. It is a request, not an enforced rule                                                                                     |
+| `e2e/`                                     | Playwright end-to-end tests                                                                                                                          |
+| `SETUP.md`                                 | Set up your own copy for the course (for people and AI agents)                                                                                       |
+| `PROMPTS.md`                               | Every prompt the course types into the Copilot app, in clip order                                                                                    |
+| `.github/workflows/setup-course.yml`       | Optional: from the Actions tab, rebuilds `feature/tag-filtering` and creates the course issue. It can't add the branch rule; setup.sh does all of it |
+| `.github/course/`                          | The setup scripts, the course issue text, and the branch rule that SETUP.md uses                                                                     |
+| `.github/workflows/ci.yml`                 | Runs unit tests and a build (`build-and-test`) and Playwright tests (`e2e`) on pull requests                                                         |
