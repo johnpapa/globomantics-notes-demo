@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "view|bash",
+        "bash": "if grep -q demo-sensitive; then echo '{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"This repo blocks demo-sensitive.\"}'; fi",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

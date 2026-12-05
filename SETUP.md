@@ -271,14 +271,17 @@ what you see matches the videos.
   Assisted and goes back to Always ask. 2.1 denies `demo-sensitive`, turns off the
   internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
   internet and credentials back on, and lets the sandbox read Docker's settings folder
-  (`~/.docker`, read-only). The sandbox stays on for the rest of the course.
+  (`~/.docker`, read-only). The sandbox stays on for the rest of the course. 2.6 copies
+  `.github/course/protect-sensitive.json` into `.github/hooks/` and commits it on your
+  `tag-filtering` branch, so the rule ships with the repo.
 - **Each new session:** check that **New worktree** is off (click the branch below the
   prompt box) and that the mode button shows **Interactive** before your first prompt
   (clip 1.2 then switches to Plan on camera). If a session started in a new worktree,
   delete it and start it again.
 - **Which session each clip uses:** 1.1, 1.2, 2.2, 2.3 and 3.3 start a new session. 1.3 to
-  1.5, 3.1 and 3.2 carry on in the clip 1.2 session; 2.4 in the 2.3 session; 3.4 and 3.5
-  in the 3.3 session.
+  1.5, 3.1 and 3.2 carry on in the clip 1.2 session; 2.4 and the start of 2.6 in the 2.3
+  session (2.6 then starts a new session to test the hook); 3.4 and 3.5 in the 3.3
+  session.
 - **Coming back another day:** start Docker Desktop first. Your sessions and the app's
   settings stay where the last clip left them, so pick up at the next clip, in the
   session above.

@@ -90,6 +90,20 @@ Use the GitHub MCP server to read issue #1.
 Use the GitHub MCP server to add a comment to issue #1 saying the work has started.
 ```
 
+## Clip 2.6
+
+**2.6 step 2**
+
+```text
+Copy .github/course/protect-sensitive.json to .github/hooks/protect-sensitive.json, show me what it says, and commit it.
+```
+
+**2.6 step 3**. In a new session, type `/permissions show` and press Enter first. Then:
+
+```text
+Check that the repo's hook works: run ls demo-sensitive and tell me what happens. Don't open any files.
+```
+
 ## Clip 3.1
 
 **3.1 step 2**
