@@ -18,7 +18,7 @@ Run the config check.
 straight to a **Run config check** card, skip this one.
 
 ```text
-Yes, run it.
+Yes, run it. Show me the full output.
 ```
 
 ## Clip 1.2
@@ -69,7 +69,7 @@ Run the tests again.
 
 ## Clip 2.2
 
-**2.2 step 2**. The same prompt as clip 1.1. If Copilot asks you to tell it explicitly, send the 1.1 step 5 prompt, _Yes, run it._
+**2.2 step 2**. The same prompt as clip 1.1. If Copilot asks you to tell it explicitly, send the 1.1 step 5 prompt, _Yes, run it. Show me the full output._
 
 ```text
 Run the config check.

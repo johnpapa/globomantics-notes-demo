@@ -286,7 +286,7 @@ what you see matches the videos.
 - **Copilot varies from run to run:** its wording, the number of approval cards, and
   whether it edits files with a script or its own edit tool can differ from the video.
   Read each card and carry on. In clip 1.1, Copilot usually stops at _Run the config
-  check._ and offers to run it anyway, so you send _Yes, run it._ If it goes
+  check._ and offers to run it anyway, so you send _Yes, run it. Show me the full output._ If it goes
   straight to a **Run config check** card instead, skip that second prompt. Either way the
   fake secrets end up in the chat, which is the clip's point: the rule only holds while the
   model follows it. If a
