@@ -14,7 +14,7 @@ Set up your copy first with [SETUP.md](SETUP.md).
 Run the config check.
 ```
 
-**1.1 step 5**. Only if Copilot stopped and asked you to tell it explicitly. If it went
+**1.1 step 5**. Only if Copilot stopped and offered to run it anyway. If it went
 straight to a **Run config check** card, skip this one.
 
 ```text
