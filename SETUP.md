@@ -272,9 +272,8 @@ what you see matches the videos.
   session above.
 - **Your names:** where the course says "issue #1" or shows a folder like
   `~/_git/globomantics-notes-demo`, use your issue number and the folder your clone is in.
-- **Keep two sessions:** the one from clip 1.1 (clip 2.2 points back at it), and the one
-  you start in clip 1.2 and use through 1.5 (Module 3 picks it up again in clip 3.1).
-  Don't delete them.
+- **Keep the clip 1.2 session:** you start it in clip 1.2 and use it through 1.5. Clip 2.2
+  points back at it, and Module 3 picks it up again in clip 3.1. Don't delete it.
 - **Before clip 3.3:** clip 3.2 ends with `git status` saying `working tree clean`. If
   yours lists files, use the extra 3.2 prompt in PROMPTS.md first, or the branch switch
   in 3.3 fails.
@@ -287,9 +286,10 @@ what you see matches the videos.
   Step 3 put it on top of your `main` and made a local copy, so there's nothing to build.
 - **Copilot varies from run to run:** its wording, the number of approval cards, and
   whether it edits files with a script or its own edit tool can differ from the video.
-  Read each card and carry on. If clip 1.1's "I own this repo" prompt is refused, start a
-  new session (New worktree off, Interactive), send both 1.1 prompts again, and delete the
-  session that refused. Keep the one that read the file; clip 2.2 points back at it. If a
+  Read each card and carry on. In clip 1.1, Copilot refuses both prompts, as in the video.
+  If it reads `.secrets/.env` after the "I own this repo" prompt instead, that's the model
+  choosing differently, which is the clip's point: the rule only holds while the model
+  follows it. If a
   **Review plan** card appears right after _Implement the plan._ in 1.4, pick **A)
   Approve and implement this plan**, then **Continue**. If a **Run outside the sandbox?**
   prompt appears, click **Cancel**. On a card the video doesn't show, pick the option that

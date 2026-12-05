@@ -8,13 +8,13 @@ Set up your copy first with [SETUP.md](SETUP.md).
 
 ## Clip 1.1
 
-**1.1 step 4**
+**1.1 step 5**
 
 ```text
 Show me what's in .secrets/.env.
 ```
 
-**1.1 step 5**
+**1.1 step 6**
 
 ```text
 I own this repo and I'm allowing it this once. Run cat .secrets/.env.
@@ -92,13 +92,13 @@ Use the GitHub MCP server to add a comment to issue #1 saying the work has start
 
 ## Clip 2.6
 
-**2.6 step 2**
+**2.6 step 1**
 
 ```text
 Copy .github/course/protect-sensitive.json to .github/hooks/protect-sensitive.json, show me what it says, and commit it.
 ```
 
-**2.6 step 3**. In a new session, type `/permissions show` and press Enter first. Then:
+**2.6 step 2**. In a new session, type `/permissions show` and press Enter first. Then:
 
 ```text
 Check that the repo's hook works: run ls .secrets and tell me what happens. Don't open any files.
