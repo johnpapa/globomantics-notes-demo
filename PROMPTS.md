@@ -33,10 +33,10 @@ Plan the issue
 Clips 2.3 and 2.4 type "issue #1" as text on purpose: there the GitHub MCP server has to
 do the reading and writing. If your issue has another number, change it to yours.
 
-**1.2 step 4**. Pick **C) Suggest changes to the plan** in Review plan first, then paste this and press Continue.
+**1.2 step 4**. Not a prompt: click the pencil at the top of the Plan panel, select the plan's Decision sentence, and paste this over it. Then pick **Send plan edits to agent** in Review plan and click Continue.
 
 ```text
-Use AND for multiple tags.
+Multiple selected tags use match all (AND).
 ```
 
 ## Clip 1.4
