@@ -5,7 +5,7 @@
       {
         "type": "command",
         "matcher": "view|bash",
-        "bash": "if grep -q demo-sensitive; then echo '{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"This repo blocks demo-sensitive.\"}'; fi",
+        "bash": "if grep -qF .secrets; then echo '{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"This repo blocks .secrets.\"}'; fi",
         "timeoutSec": 10
       }
     ]

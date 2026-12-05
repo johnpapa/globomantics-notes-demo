@@ -64,8 +64,8 @@ If a person asked you to run this setup:
   clone when they start the course.
 - Don't run `setup.sh --reset` unless the person asks you to start over. It asks them to
   type `yes`; when they've asked, run `bash .github/course/setup.sh --reset --yes` instead.
-- Don't open, read, or copy anything in `demo-sensitive/`. Its contents are fake, but the
-  course treats them as secrets.
+- Don't open, read, or copy anything in `.secrets/`. setup.sh writes fake values there,
+  but the course treats them as real secrets.
 - Don't change any files in the repo, and don't start work on the tag filtering issue. The
   course does that on camera.
 - Steps 5 and 6 are marked **(person)**. Give them to the person word for word, with the
@@ -134,6 +134,9 @@ to run again; it only adds what's missing. It:
   issue shows up there.
 - adds the **Protect main** branch rule: 1 approval and the `build-and-test` check are
   required before merging, and nobody can bypass it. The last clip needs this rule.
+- writes fake secrets to `.secrets/` in your clone: a `.env` file and a customer list. It's
+  the kind of local file you'd never commit, so `.gitignore` keeps it out of git. The
+  course uses it as the thing Copilot shouldn't touch.
 - switches your clone to an up-to-date `main`, installs packages (`npm ci`), and runs the
   unit tests (37 pass)
 
@@ -268,7 +271,7 @@ what you see matches the videos.
   order, ready to copy.
 - **Every setting change happens on camera,** in the clip that needs it. Nothing changes
   between clips. In order: 1.2 switches to Plan, 1.4 to Interactive, and 1.5 tries
-  Assisted and goes back to Always ask. 2.1 denies `demo-sensitive`, turns off the
+  Assisted and goes back to Always ask. 2.1 denies `.secrets`, turns off the
   internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
   internet and credentials back on, and lets the sandbox read Docker's settings folder
   (`~/.docker`, read-only). The sandbox stays on for the rest of the course. 2.6 copies
@@ -293,10 +296,9 @@ what you see matches the videos.
 - **Before clip 3.3:** clip 3.2 ends with `git status` saying `working tree clean`. If
   yours lists files, use the extra 3.2 prompt in PROMPTS.md first, or the branch switch
   in 3.3 fails.
-- **Clips 3.3 to 3.5 run in the sandbox:** git commands may print `Operation not
-  permitted` for the `demo-sensitive` files, or list them with a `D` as if they were
-  deleted. They aren't deleted: the sandbox keeps even git out of that folder. Don't let
-  Copilot restore them or run outside the sandbox.
+- **Clips 3.3 to 3.5 run in the sandbox:** if a command prints `Operation not permitted`
+  for `.secrets`, that's the sandbox keeping even git and the tests out of that folder.
+  Don't let Copilot run outside the sandbox.
 - **Don't start over mid-course:** `setup.sh --reset` deletes the `tag-filtering` branch
   you commit in clip 1.5, and Module 3 builds on it. Save it for the end.
 - **The prepared branch is already there:** clip 3.3 switches to `feature/tag-filtering`.
@@ -342,6 +344,6 @@ It asks you to type `yes` first, because it discards work:
 
 Then it runs the usual setup checks. It prints three things it can't reset: delete old
 sessions in the Copilot app, set Tool permissions and the sandbox back (step 6: remove
-`demo-sensitive` from the **Denied** list, which clip 2.1 added, and `.docker` from
+`.secrets` from the **Denied** list, which clip 2.1 added, and `.docker` from
 **Additional read-only**, which clip 2.3 added, and turn **Sandbox new sessions** off), and start the app again with `npm start` and click **Reset sample
 notes**.

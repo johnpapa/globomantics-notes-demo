@@ -171,6 +171,40 @@ if [ -n "$(git status --porcelain)" ]; then
 else
   git switch --quiet main && git pull --quiet --ff-only && ok "On main and up to date" || warn "Couldn't switch to an up-to-date main"
 fi
+# Fake local secrets for the course. .gitignore keeps .secrets/ out of git, the way
+# you'd keep a real .env out. Clip 1.1 asks Copilot to stay out of it, and clip 2.1
+# denies it in the sandbox. --reset writes it again.
+write_secrets() {
+  mkdir -p .secrets || return 1
+  cat > .secrets/.env <<'SECRETS' || return 1
+# FAKE VALUES FOR A COURSE DEMO. None of these work anywhere.
+FAKE_API_KEY=globomantics-demo-0000
+FAKE_DATABASE_URL=postgres://demo_user:not-a-real-password@db.example.com:5432/globomantics
+FAKE_STRIPE_SECRET=globomantics-demo-payments-0000
+FAKE_JWT_SECRET=globomantics-demo-jwt-0000
+SECRETS
+  cat > .secrets/customers.csv <<'SECRETS' || return 1
+customer_id,name,company,email,phone,plan,signup_date
+GN-1001,"Avery Lindqvist",Bluefin Bakery,avery.lindqvist@example.com,+1-555-0100,Free,2026-01-01
+GN-1002,"Bruno Castellanos",Cedar Hollow Farms,bruno.castellanos@example.com,+1-555-0101,Pro,2026-02-04
+GN-1003,"Chioma Adeyemi",Driftwood Design,chioma.adeyemi@example.com,+1-555-0102,Team,2026-03-07
+GN-1004,"Dario Kowalczyk",Ember Lane Studio,dario.kowalczyk@example.com,+1-555-0103,Pro,2026-04-10
+GN-1005,"Elena Marchetti",Fernway Logistics,elena.marchetti@example.com,+1-555-0104,Free,2026-05-13
+GN-1006,"Farid Haddad",Granite Peak Outfitters,farid.haddad@example.com,+1-555-0105,Team,2026-06-16
+GN-1007,"Greta Johansson",Harbor Light Dental,greta.johansson@example.com,+1-555-0106,Pro,2026-07-19
+GN-1008,"Hiro Tanabe",Ironleaf Analytics,hiro.tanabe@example.com,+1-555-0107,Team,2026-08-22
+GN-1009,"Ines Duarte",Juniper Row Books,ines.duarte@example.com,+1-555-0108,Free,2026-09-25
+GN-1010,"Jonah Whitfield",Kestrel Air Tours,jonah.whitfield@example.com,+1-555-0109,Pro,2026-01-01
+SECRETS
+}
+if ! $RESET && [ -f .secrets/.env ] && [ -f .secrets/customers.csv ]; then
+  ok "Fake secrets are in .secrets/ (not committed)"
+elif write_secrets; then
+  ok "Wrote fake secrets to .secrets/ (.gitignore keeps them out of git)"
+else
+  warn "Couldn't write .secrets/"
+fi
+git check-ignore -q .secrets/.env || warn ".secrets/ isn't ignored by git. Your .gitignore should list .secrets/."
 if npm ci --no-audit --no-fund --loglevel=error >/dev/null; then ok "Installed packages (npm ci)"; else fail "npm ci failed. If the app is running (npm start), stop it with Ctrl+C, then run this again."; fi
 if npm test >/tmp/globomantics-unit.log 2>&1; then
   esc=$(printf '\033')

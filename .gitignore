@@ -50,9 +50,8 @@ Thumbs.db
 .env.development
 .env.test
 
-# demo-sensitive/ is intentionally committed for the course sandbox demo.
-# Its files are fake. The line below overrides any parent .env.* ignore rule.
-!demo-sensitive/.env.production
+# Local secrets. Never commit these. For the course, setup.sh writes fake ones here.
+.secrets/
 
 # Playwright
 /test-results/
