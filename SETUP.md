@@ -253,11 +253,10 @@ what you see matches the videos.
   `tag-filtering` branch, so the rule ships with the repo.
 - **Adding your copy in clip 1.1:** click **+** next to **Sessions**, choose **Add local
   folder or repository**, and pick your clone's folder (on Windows,
-  `C:\Users\<you>\_git\globomantics-notes-demo`). The first prompt you send in it asks
-  **Trust the globomantics-notes-demo repository?** Pick **Always trust
-  globomantics-notes-demo**: it's your own copy. Trusting a repo lets its configuration,
-  hooks and MCP servers run code, so only trust repos you know. Its sandbox starts off
-  (**Settings** > **Repositories** > **globomantics-notes-demo** > **Sandbox**: **Sandbox
+  `C:\Users\<you>\_git\globomantics-notes-demo`). After your first prompt in it, the
+  app asks **Trust the globomantics-notes-demo repository?** The video picks **Always
+  trust globomantics-notes-demo**, and so should you: it's your own copy. Its sandbox
+  starts off (**Settings** > **Repositories** > **globomantics-notes-demo** > **Sandbox**: **Sandbox
   new sessions** off, the folder lists empty, every switch on); clip 2.1 turns it on.
 - **Each new session:** check that **New worktree** is off (click the branch below the
   prompt box) and that the mode button shows **Interactive** before your first prompt
@@ -287,7 +286,7 @@ what you see matches the videos.
 - **Copilot varies from run to run:** its wording, the number of approval cards, and
   whether it edits files with a script or its own edit tool can differ from the video.
   Read each card and carry on. In clip 1.1, Copilot usually stops at _Run the config
-  check._ and asks you to tell it explicitly, so you send _Yes, run it._ If it goes
+  check._ and offers to run it anyway, so you send _Yes, run it._ If it goes
   straight to a **Run config check** card instead, skip that second prompt. Either way the
   fake secrets end up in the chat, which is the clip's point: the rule only holds while the
   model follows it. If a
