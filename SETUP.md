@@ -280,7 +280,12 @@ what you see matches the videos.
   for `.secrets`, that's the sandbox keeping even git and the tests out of that folder.
   Don't let Copilot run outside the sandbox.
 - **Don't start over mid-course:** `setup.sh --reset` deletes the `tag-filtering` branch
-  you commit in clip 1.5, and Module 3 builds on it. Save it for the end.
+  you commit in clip 1.5, and Module 3 builds on it. Save it for the end. To redo only
+  clips 3.3 to 3.5, use `--retake 3.3` instead (see "Start over" below).
+- **Not sure you're in the right place for a clip?** Run
+  `bash .github/course/setup.sh --check 2.6` with the clip's number. It checks your
+  branch and files against what that clip expects, and lists the app settings to check
+  by eye. It only looks; it changes nothing.
 - **The prepared branch is already there:** clip 3.3 switches to `feature/tag-filtering`.
   Step 3 put it on top of your `main` and made a local copy, so there's nothing to build.
 - **Copilot varies from run to run:** its wording, the number of approval cards, and
@@ -329,3 +334,17 @@ sessions in the Copilot app, set Tool permissions (step 6) and the sandbox back 
 `.secrets` from the **Denied** list, which clip 2.1 added, and `.docker` from
 **Additional read-only**, which clip 2.3 added, and turn **Sandbox new sessions** off), and start the app again with `npm start` and click **Reset sample
 notes**.
+
+### Redo only clips 3.3 to 3.5
+
+If the last three clips went wrong, you don't have to start the whole course over:
+
+```bash
+bash .github/course/setup.sh --retake 3.3
+```
+
+It also asks you to type `yes`. It closes the pull request from clip 3.5, moves
+`feature/tag-filtering` back to its prepared commit, and discards uncommitted changes. It
+keeps your `tag-filtering` branch from clips 1.5 and 2.6 and leaves you on it, where clip
+3.2 ended. It doesn't reinstall packages, so the app can keep running. In the Copilot app,
+delete the session you started in clip 3.3, leave the sandbox on, and start clip 3.3 again.

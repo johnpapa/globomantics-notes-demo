@@ -6,6 +6,11 @@
 # Add --reset to put your clone back to the clean course start first (see "Start
 # over" in SETUP.md), then run the usual setup. It asks you to type yes first;
 # add --yes as well to skip that question.
+# Add --retake 3.3 to go back to the start of clip 3.3 only. It undoes clips 3.3 to
+# 3.5 and keeps the tag-filtering branch from clips 1.5 and 2.6, so you don't have
+# to redo Modules 1 and 2. It asks you to type yes first, too.
+# Add --check and a clip number, like --check 3.3, to check that your clone is
+# where that clip expects it to be. It only looks; it changes nothing.
 #
 # It's safe to run more than once. It only adds what's missing, and it never
 # changes a branch rule that already exists. It needs git, Node, npm, and the
@@ -20,14 +25,30 @@ set -uo pipefail
 RUN_E2E=false
 RESET=false
 ASSUME_YES=false
-for arg in "$@"; do
-  case "$arg" in
+RETAKE=
+CHECK=
+while [ $# -gt 0 ]; do
+  case "$1" in
     --e2e) RUN_E2E=true ;;
     --reset) RESET=true ;;
     --yes) ASSUME_YES=true ;;
-    *) echo "Unknown option: $arg (use --e2e, --reset, and/or --yes)"; exit 1 ;;
+    --retake) RETAKE=${2:-none}; [ $# -gt 1 ] && shift ;;
+    --retake=*) RETAKE=${1#--retake=} ;;
+    --check) CHECK=${2:-none}; [ $# -gt 1 ] && shift ;;
+    --check=*) CHECK=${1#--check=} ;;
+    *) echo "Unknown option: $1 (use --e2e, --reset, --retake 3.3, --check <clip>, and/or --yes)"; exit 1 ;;
   esac
+  shift
 done
+if [ -n "$CHECK" ]; then
+  exec bash "$(dirname "$0")/check-clip.sh" "$CHECK"
+fi
+case "$RETAKE" in
+  "") RETAKE=false ;;
+  3.3|3.4|3.5) RETAKE=true ;;
+  *) echo "--retake only knows clip 3.3 (it covers 3.3 to 3.5), like: --retake 3.3. To start the whole course over, use --reset."; exit 1 ;;
+esac
+if $RETAKE && $RESET; then echo "Use --retake 3.3 or --reset, not both."; exit 1; fi
 
 problems=0
 docker_warning=0
@@ -112,6 +133,68 @@ if $RESET; then
     echo "  This needs a terminal where you can type yes, or add --yes."
   fi
   [ "$answer" = "yes" ] || fail "Reset canceled. Nothing was changed."
+fi
+
+if $RETAKE; then
+  step "Back to the start of clip 3.3 (--retake 3.3)"
+  echo "  This undoes clips 3.3 to 3.5 and keeps everything before them:"
+  echo "    - On GitHub ($repo): closes open pull requests, deletes every branch"
+  echo "      except main and feature/tag-filtering, and moves feature/tag-filtering"
+  echo "      back to its prepared commit. main is never changed."
+  echo "    - In this clone: discards all uncommitted changes and untracked files,"
+  echo "      and resets feature/tag-filtering to match GitHub. Your tag-filtering"
+  echo "      branch (clips 1.5 and 2.6) is kept, and you end up on it."
+  if $ASSUME_YES; then
+    answer=yes
+    echo "  --yes given, so not asking."
+  elif [ -t 0 ]; then
+    read -r -p "  Type yes to continue: " answer
+  else
+    answer=
+    echo "  This needs a terminal where you can type yes, or add --yes."
+  fi
+  [ "$answer" = "yes" ] || fail "Retake canceled. Nothing was changed."
+
+  FROM_SETUP_SH=1 bash .github/course/setup-github.sh --start-over
+  problems=$((problems + $?))
+  git fetch --quiet --prune origin
+
+  step "Your clone, back to the start of clip 3.3"
+  git reset --quiet --hard && git clean -fdq \
+    && ok "Discarded uncommitted changes and untracked files" \
+    || warn "Couldn't discard local changes"
+  if git rev-parse --verify --quiet refs/heads/tag-filtering >/dev/null; then
+    git switch --quiet tag-filtering && ok "On tag-filtering, where clip 3.2 ended (kept as it was)" \
+      || warn "Couldn't switch to tag-filtering"
+  else
+    git switch --quiet main && warn "There's no tag-filtering branch (clips 1.5 and 2.6 make it), so you're on main. Clip 3.3 still works from here." \
+      || warn "Couldn't switch to main"
+  fi
+  if [ "$(git branch --show-current)" != "feature/tag-filtering" ] \
+    && git branch --quiet -f --track feature/tag-filtering origin/feature/tag-filtering; then
+    ok "Local feature/tag-filtering matches GitHub"
+  else
+    warn "Couldn't reset local feature/tag-filtering"
+  fi
+  if [ -f .secrets/.env ] && [ -f .secrets/customers.csv ]; then ok "Fake secrets are still in .secrets/"; else warn ".secrets/ is missing. Run: bash .github/course/setup.sh"; fi
+
+  printf '\n'
+  if [ "$problems" -eq "$docker_warning" ]; then
+    echo "Done. Ready for clip 3.3."
+  else
+    echo "Done, with warning(s) above. Fix each one (a Docker warning is fine), then run this again."
+  fi
+  cat <<'EOF'
+
+The script can't do these. Do them in the Copilot app:
+  [ ] Delete the session you started in clip 3.3: right-click it, then Delete
+  [ ] Leave the sandbox as it is (on, with .secrets denied)
+  [ ] Leave the clip 1.2 session alone
+Packages weren't reinstalled, so the app can keep running (npm start).
+To check before you start: bash .github/course/setup.sh --check 3.3
+EOF
+  [ $((problems - docker_warning)) -eq 0 ]
+  exit
 fi
 
 if $RESET; then
