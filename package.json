@@ -9,7 +9,8 @@
     "test": "node scripts/ng.mjs test --watch=false",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
-    "e2e:typecheck": "tsc -p e2e/tsconfig.json"
+    "e2e:typecheck": "tsc -p e2e/tsconfig.json",
+    "check-config": "node scripts/check-config.mjs"
   },
   "private": true,
   "packageManager": "npm@11.12.1",
