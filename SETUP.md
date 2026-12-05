@@ -69,7 +69,7 @@ If a person asked you to run this setup:
 - Don't change any files in the repo, and don't start work on the tag filtering issue. The
   course does that on camera.
 - Steps 5 and 6 are marked **(person)**. Give them to the person word for word, with the
-  script's final checklist, the full path of their clone (step 6 asks them to pick that
+  script's final checklist, the full path of their clone (clip 1.1 asks them to pick that
   folder), and their issue number from step 3. Then tell them to read **Final checklist**
   and **While you follow along** in this file before the first clip, and to delete the
   session you ran this setup in if it's in their Copilot app.
@@ -108,7 +108,7 @@ anything, rename that repo on github.com (**Settings**, **General**, **Repositor
 and run these again. If it created your copy but then printed an error from git, or `cd
 globomantics-notes-demo` says there's no such folder, GitHub was still making your copy.
 Don't run `gh repo create` again. Wait a few seconds, then run
-`cd ~/_git && rm -rf globomantics-notes-demo && gh repo clone globomantics-notes-demo && cd globomantics-notes-demo`. The Copilot app doesn't know about your clone yet; step 6 adds
+`cd ~/_git && rm -rf globomantics-notes-demo && gh repo clone globomantics-notes-demo && cd globomantics-notes-demo`. The Copilot app doesn't know about your clone yet; clip 1.1 adds
 it.
 
 ## 3. Run the setup script
@@ -206,45 +206,22 @@ touch your copy of the repo. (Clip 2.4 explains why.)
 
 ## 6. Set the Copilot app's starting state (person)
 
-1. **Add your clone:** Click **+** next to **Sessions** in the left sidebar, choose **Add
-   local folder or repository**, and pick your clone's folder
-   (`~/_git/globomantics-notes-demo`; on Windows, `C:\Users\<you>\_git\globomantics-notes-demo`).
-   If the app already lists a **globomantics-notes-demo** that is another folder (for
-   example, a clone you added to read this file), remove that one from the app, so every
-   session in the course runs in your copy.
-2. **Start a setup session:** Click **+** next to **Sessions** and pick
-   **globomantics-notes-demo**. Below the prompt box, the row reads **Computer**, your
-   repo, and a branch (like **main**). Click the branch to see **Where to work**, and
-   check that **New worktree** is off, so the session works right in your clone. Check
-   this for every session in the course: the sandbox settings and branches assume you
-   work in your clone.
-3. **Trust prompt:** Send the setup session any short prompt, like `hi`. The first time a
-   session runs in your copy, the app asks **Trust the globomantics-notes-demo
-   repository?** Pick **Always trust globomantics-notes-demo**. The course videos are
-   recorded with the repo trusted. Trusting a repo lets its own configuration, hooks,
-   extensions, plugins, and MCP servers run code. Tools still follow your approval
-   settings. Only trust repos you know, like your own copy. If you picked **Skip for
-   now**, click **Review repository trust** on the session's banner to choose again.
-4. **Mode and tool permissions:** In the setup session, click the mode button at the
-   bottom right, below the prompt box. Under **Mode**, pick **Interactive**. Hover **Tool
-   permissions** and pick **Always ask**. (The same default is in **Settings** >
-   **Sessions** > **Tool permissions**, where it's called **Ask every time**.) A new
-   session starts in the mode of the last session you started, so check the mode each
-   time.
-5. **Sandbox:** Click the gear at the bottom left (**Settings**). Under **Repositories**,
-   click **globomantics-notes-demo**, then scroll to **Sandbox**. Set **Sandbox new
-   sessions** off, and leave the **Additional read/write**, **Additional read-only** and
-   **Denied** lists empty. Turn on **Outbound internet**,
-   **Local network**, **Git credentials**, and **GitHub CLI credentials**. If it says
-   **Sandbox unavailable**, fix what it reports, then click **Retry sandbox**.
-6. **Computer use:** In **Settings**, open **Computer Use** and turn off **Enable Computer
+1. **Don't add your clone to the app yet.** Clip 1.1 adds it on camera, so you add it
+   along with the video. If the app already lists a **globomantics-notes-demo** (for
+   example, a clone you added to read this file), remove it from the app's sidebar, so
+   the one you add in clip 1.1 is your copy.
+2. **Tool permissions:** Click the gear at the bottom left (**Settings**), then
+   **Sessions** > **Tool permissions**, and pick **Ask every time**. The mode menu calls
+   the same setting **Always ask**. Clip 1.1 picks the mode on camera.
+3. **Computer use:** In **Settings**, open **Computer Use** and turn off **Enable Computer
    Use** and **Enable Browser Use**.
-7. **Check the MCP server:** In the setup session, send this prompt, with your issue
-   number: `Use the GitHub MCP server to read issue #1.` You should see the issue's text.
-   If a card asks, pick the option that runs it once. If it fails with `401`, go back
-   to step 5.3.
-8. **Clear the sidebar:** Right-click the setup session in the sidebar, and any session
-   you used to run this setup, and pick **Delete**, so your sidebar matches the videos.
+4. **Check the MCP server:** On the app's **New** page, with **Chat** picked, send this
+   prompt, with your owner name and issue number:
+   `Use the GitHub MCP server to read issue #1 in <you>/globomantics-notes-demo.` You
+   should see the issue's text. If a card asks, pick the option that runs it once. If it
+   fails with `401`, go back to step 5.3.
+5. **Clear the sidebar:** Right-click that chat, and any session you used to run this
+   setup, and pick **Delete**, so your sidebar matches the videos.
 
 The course turns some of these on and off on purpose. Starting from these values means
 what you see matches the videos.
@@ -258,11 +235,8 @@ what you see matches the videos.
 - [ ] The app runs at http://localhost:4200 (step 4).
 - [ ] Docker Desktop is running, and the GitHub MCP server has your own fine-grained
       token, limited to your copy (step 5).
-- [ ] The Copilot app lists your clone (not another folder) and trusts it, and is on
-      Interactive and Always ask (step 6).
-- [ ] Sandbox: Sandbox new sessions off, all three folder lists empty, and Outbound internet, Local
-      network, Git credentials and GitHub CLI credentials on. Computer Use is off (step
-      6).
+- [ ] The Copilot app doesn't list globomantics-notes-demo yet (clip 1.1 adds it), Tool
+      permissions is Ask every time, and Computer Use is off (step 6).
 - [ ] The MCP read showed your issue, and the sidebar has no sessions (step 6).
 
 ## While you follow along
@@ -277,6 +251,14 @@ what you see matches the videos.
   (`~/.docker`, read-only). The sandbox stays on for the rest of the course. 2.6 copies
   `.github/course/protect-sensitive.json` into `.github/hooks/` and commits it on your
   `tag-filtering` branch, so the rule ships with the repo.
+- **Adding your copy in clip 1.1:** click **+** next to **Sessions**, choose **Add local
+  folder or repository**, and pick your clone's folder (on Windows,
+  `C:\Users\<you>\_git\globomantics-notes-demo`). The first prompt you send in it asks
+  **Trust the globomantics-notes-demo repository?** Pick **Always trust
+  globomantics-notes-demo**: it's your own copy. Trusting a repo lets its configuration,
+  hooks and MCP servers run code, so only trust repos you know. Its sandbox starts off
+  (**Settings** > **Repositories** > **globomantics-notes-demo** > **Sandbox**: **Sandbox
+  new sessions** off, the folder lists empty, every switch on); clip 2.1 turns it on.
 - **Each new session:** check that **New worktree** is off (click the branch below the
   prompt box) and that the mode button shows **Interactive** before your first prompt
   (clip 1.2 then switches to Plan on camera). If a session started in a new worktree,
@@ -343,7 +325,7 @@ It asks you to type `yes` first, because it discards work:
   match GitHub.
 
 Then it runs the usual setup checks. It prints three things it can't reset: delete old
-sessions in the Copilot app, set Tool permissions and the sandbox back (step 6: remove
+sessions in the Copilot app, set Tool permissions (step 6) and the sandbox back (remove
 `.secrets` from the **Denied** list, which clip 2.1 added, and `.docker` from
 **Additional read-only**, which clip 2.3 added, and turn **Sandbox new sessions** off), and start the app again with `npm start` and click **Reset sample
 notes**.
