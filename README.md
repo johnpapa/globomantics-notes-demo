@@ -71,7 +71,7 @@ npm run build
 | `src/app/notes/notes-list/notes-list.ts`   | Notes list component                                                                                                                                 |
 | `src/app/notes/note-editor/note-editor.ts` | Note editor component                                                                                                                                |
 | `src/app/confirm-dialog/confirm-dialog.ts` | Confirm dialog used for Delete and Reset sample notes                                                                                                |
-| `demo-sensitive/`                          | Fake secrets and customer data for the sandbox demo (see its README)                                                                                 |
+| `.secrets/`                                | Not in the repo. setup.sh writes fake secrets and customer data here on your machine for the sandbox demo, and `.gitignore` keeps it out of git  |
 | `.github/copilot-instructions.md`          | Repo guidance for Copilot. It is a request, not an enforced rule                                                                                     |
 | `e2e/`                                     | Playwright end-to-end tests                                                                                                                          |
 | `SETUP.md`                                 | Set up your own copy for the course (for people and AI agents)                                                                                       |
