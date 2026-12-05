@@ -231,7 +231,9 @@ if $RESET; then
 
 The script can't reset these. Do them in the Copilot app and the browser:
   [ ] Delete old sessions: right-click each in the sidebar, then Delete
-  [ ] Tool permissions back on Always ask, and the Sandbox settings below
+  [ ] Tool permissions back on Always ask
+  [ ] Settings > Repositories > globomantics-notes-demo > Sandbox: Sandbox new
+      sessions off, every folder list empty, all four switches on
   [ ] Start the app again (npm start), then click Reset sample notes, then Reset
 EOF
 fi
@@ -241,11 +243,10 @@ Still to do (SETUP.md steps 4 to 6):
   [ ] Start the app (npm start) and open http://localhost:4200
   [ ] Docker Desktop running, and the GitHub MCP server installed with your own
       fine-grained token (Copilot app: Customize > Installed > GitHub MCP Server)
-  [ ] Copilot app: your clone is listed under Sessions, and you trusted it
-  [ ] Copilot app: Mode Interactive, Tool permissions Always ask
-  [ ] Copilot app: Settings > Repositories > globomantics-notes-demo > Sandbox:
-      Sandbox new sessions off, every folder list empty, all four switches on
+  [ ] Copilot app: don't add your clone yet (clip 1.1 adds it on camera)
+  [ ] Copilot app: Settings > Sessions > Tool permissions: Ask every time
   [ ] Copilot app: Settings > Computer Use: both switches off
+  [ ] Copilot app: check the GitHub MCP server in a Chat, then delete the chat
 EOF
 
 # Exit 0 when the only warning is Docker's, so an AI agent can tell from the exit code.
