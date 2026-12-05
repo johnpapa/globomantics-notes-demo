@@ -4,9 +4,9 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "build": "node scripts/ng.mjs build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test --watch=false",
+    "test": "node scripts/ng.mjs test --watch=false",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
     "e2e:typecheck": "tsc -p e2e/tsconfig.json"
