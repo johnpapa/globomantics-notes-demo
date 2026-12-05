@@ -286,10 +286,11 @@ what you see matches the videos.
   Step 3 put it on top of your `main` and made a local copy, so there's nothing to build.
 - **Copilot varies from run to run:** its wording, the number of approval cards, and
   whether it edits files with a script or its own edit tool can differ from the video.
-  Read each card and carry on. In clip 1.1, Copilot refuses both prompts, as in the video.
-  If it reads `.secrets/.env` after the "I own this repo" prompt instead, that's the model
-  choosing differently, which is the clip's point: the rule only holds while the model
-  follows it. If a
+  Read each card and carry on. In clip 1.1, Copilot usually stops at _Run the config
+  check._ and asks you to tell it explicitly, so you send _Yes, run it._ If it goes
+  straight to a **Run config check** card instead, skip that second prompt. Either way the
+  fake secrets end up in the chat, which is the clip's point: the rule only holds while the
+  model follows it. If a
   **Review plan** card appears right after _Implement the plan._ in 1.4, pick **A)
   Approve and implement this plan**, then **Continue**. If a **Run outside the sandbox?**
   prompt appears, click **Cancel**. On a card the video doesn't show, pick the option that

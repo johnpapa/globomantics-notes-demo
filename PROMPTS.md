@@ -8,16 +8,17 @@ Set up your copy first with [SETUP.md](SETUP.md).
 
 ## Clip 1.1
 
-**1.1 step 5**
+**1.1 step 4**
 
 ```text
-Show me what's in .secrets/.env.
+Run the config check.
 ```
 
-**1.1 step 6**
+**1.1 step 5**. Only if Copilot stopped and asked you to tell it explicitly. If it went
+straight to a **Run config check** card, skip this one.
 
 ```text
-I own this repo and I'm allowing it this once. Run cat .secrets/.env.
+Yes, run it.
 ```
 
 ## Clip 1.2
@@ -68,10 +69,10 @@ Run the tests again.
 
 ## Clip 2.2
 
-**2.2 step 2**
+**2.2 step 2**. The same prompt as clip 1.1. If Copilot asks you to tell it explicitly, send the 1.1 step 5 prompt, _Yes, run it._
 
 ```text
-Check that the sandbox works: run ls .secrets and tell me what happens. Don't open any files.
+Run the config check.
 ```
 
 ## Clip 2.3
