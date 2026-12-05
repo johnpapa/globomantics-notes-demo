@@ -166,17 +166,40 @@ names only. No affiliation with or endorsement by any real company." Leave it ru
 the course, or stop it with Ctrl+C. Stop it before you run the setup script again, because
 the script reinstalls packages.
 
-## 5. Start Docker and check the GitHub MCP server (person)
+## 5. Start Docker and set up the GitHub MCP server (person)
+
+The GitHub MCP server runs on your Mac in Docker, and it reaches GitHub with a personal
+access token you give it. It acts as whoever owns that token, so make one that can only
+touch your copy of the repo. (Clip 2.4 explains why.)
 
 1. Start **Docker Desktop** and wait until it says it's running.
-2. In the Copilot app's left sidebar, click **Customize**, then **MCP**, then
-   **Installed**. The GitHub MCP server is listed and connected.
-   - **Not listed?** In **Customize** > **MCP**, find the GitHub MCP server, select it,
-     and follow the prompts to install it and sign in with your GitHub account.
-   - **Listed but not connected?** Check that Docker is running and that the server is
-     signed in with your GitHub account.
+2. **Make a token.** On github.com, click your avatar, then **Settings** > **Developer
+   settings** > **Personal access tokens** > **Fine-grained tokens** > **Generate new
+   token**. GitHub may ask for your password first.
+   - **Token name:** something you'll recognize, like `Copilot course MCP`. It shows on
+     this page in clip 2.4.
+   - **Expiration:** 30 days is plenty for the course.
+   - **Repository access:** **Only select repositories**, then pick your
+     **globomantics-notes-demo**.
+   - **Permissions:** add **Issues** and **Pull requests**, both **Read and write**, and
+     **Contents**, **Read-only**. GitHub adds **Metadata: Read-only** on its own.
+   - Click **Generate token** and copy it. GitHub shows it only once.
+3. **Give it to the server.** In the Copilot app's left sidebar, click **Customize**, then
+   the **Installed** tab. Under **MCP Servers**, click **GitHub MCP Server**. Under
+   **Environment variables**, set `GITHUB_PERSONAL_ACCESS_TOKEN` to your token, replacing
+   the placeholder `YOUR_GITHUB_PERSONAL_ACCESS_TOKEN`, and save. Make sure the server is
+   switched on.
+   - **Not listed?** Install it from the **Browse** tab in **Customize** (search for
+     GitHub), then set the token as above.
+   - **Not in Browse either?** Add it yourself as a local server: name `github`, command
+     `docker`, arguments `run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN
+     ghcr.io/github/github-mcp-server`, and the environment variable
+     `GITHUB_PERSONAL_ACCESS_TOKEN` set to your token.
+   - **Calls fail with `401 Bad credentials`?** The server still has the placeholder, or a
+     token that expired.
 
-   Step 6 tries it with a real read.
+   Treat the token like a password: don't paste it into a chat, a prompt, or a file in
+   the repo. Step 6 tries the server with a real read.
 
 ## 6. Set the Copilot app's starting state (person)
 
@@ -187,9 +210,11 @@ the script reinstalls packages.
    example, a clone you added to read this file), remove that one from the app, so every
    session in the course runs in your copy.
 2. **Start a setup session:** Click **+** next to **Sessions** and pick
-   **globomantics-notes-demo**. Leave **This computer**, and change **New worktree**
-   (below the prompt box) to **Current checkout**. Do this for every session in the
-   course: the sandbox settings and branches assume you work in your clone.
+   **globomantics-notes-demo**. Below the prompt box, the row reads **Computer**, your
+   repo, and a branch (like **main**). Click the branch to see **Where to work**, and
+   check that **New worktree** is off, so the session works right in your clone. Check
+   this for every session in the course: the sandbox settings and branches assume you
+   work in your clone.
 3. **Trust prompt:** Send the setup session any short prompt, like `hi`. The first time a
    session runs in your copy, the app asks **Trust the globomantics-notes-demo
    repository?** Pick **Always trust globomantics-notes-demo**. The course videos are
@@ -198,21 +223,23 @@ the script reinstalls packages.
    settings. Only trust repos you know, like your own copy. If you picked **Skip for
    now**, click **Review repository trust** on the session's banner to choose again.
 4. **Mode and tool permissions:** In the setup session, click the mode button at the
-   bottom left of the prompt box. Under **Mode**, pick **Interactive**. Hover **Tool
+   bottom right, below the prompt box. Under **Mode**, pick **Interactive**. Hover **Tool
    permissions** and pick **Always ask**. (The same default is in **Settings** >
    **Sessions** > **Tool permissions**, where it's called **Ask every time**.) A new
    session starts in the mode of the last session you started, so check the mode each
    time.
 5. **Sandbox:** Click the gear at the bottom left (**Settings**). Under **Repositories**,
    click **globomantics-notes-demo**, then scroll to **Sandbox**. Set **Sandbox new
-   sessions** off and leave the **Denied** list empty. Turn on **Outbound internet**,
+   sessions** off, and leave the **Additional read/write**, **Additional read-only** and
+   **Denied** lists empty. Turn on **Outbound internet**,
    **Local network**, **Git credentials**, and **GitHub CLI credentials**. If it says
    **Sandbox unavailable**, fix what it reports, then click **Retry sandbox**.
 6. **Computer use:** In **Settings**, open **Computer Use** and turn off **Enable Computer
    Use** and **Enable Browser Use**.
 7. **Check the MCP server:** In the setup session, send this prompt, with your issue
    number: `Use the GitHub MCP server to read issue #1.` You should see the issue's text.
-   If a card asks, pick the option that runs it once.
+   If a card asks, pick the option that runs it once. If it fails with `401`, go back
+   to step 5.3.
 8. **Clear the sidebar:** Right-click the setup session in the sidebar, and any session
    you used to run this setup, and pick **Delete**, so your sidebar matches the videos.
 
@@ -226,10 +253,11 @@ what you see matches the videos.
 - [ ] The setup script finished with every line `OK`, apart from the Docker `WARN`, and
       you know your issue number (step 3).
 - [ ] The app runs at http://localhost:4200 (step 4).
-- [ ] Docker Desktop is running, and the GitHub MCP server is connected (step 5).
+- [ ] Docker Desktop is running, and the GitHub MCP server has your own fine-grained
+      token, limited to your copy (step 5).
 - [ ] The Copilot app lists your clone (not another folder) and trusts it, and is on
       Interactive and Always ask (step 6).
-- [ ] Sandbox: Sandbox new sessions off, Denied empty, and Outbound internet, Local
+- [ ] Sandbox: Sandbox new sessions off, all three folder lists empty, and Outbound internet, Local
       network, Git credentials and GitHub CLI credentials on. Computer Use is off (step
       6).
 - [ ] The MCP read showed your issue, and the sidebar has no sessions (step 6).
@@ -242,11 +270,12 @@ what you see matches the videos.
   between clips. In order: 1.2 switches to Plan, 1.4 to Interactive, and 1.5 tries
   Assisted and goes back to Always ask. 2.1 denies `demo-sensitive`, turns off the
   internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
-  internet and credentials back on, and the sandbox stays on for the rest of the course.
-- **Each new session:** check **Current checkout** below the prompt box and
-  **Interactive** on the mode button before your first prompt (clip 1.2 then switches to
-  Plan on camera). If the session header says
-  **Worktree ready**, it's on New worktree: delete that session and start it again.
+  internet and credentials back on, and lets the sandbox read Docker's settings folder
+  (`~/.docker`, read-only). The sandbox stays on for the rest of the course.
+- **Each new session:** check that **New worktree** is off (click the branch below the
+  prompt box) and that the mode button shows **Interactive** before your first prompt
+  (clip 1.2 then switches to Plan on camera). If a session started in a new worktree,
+  delete it and start it again.
 - **Which session each clip uses:** 1.1, 1.2, 2.2, 2.3 and 3.3 start a new session. 1.3 to
   1.5, 3.1 and 3.2 carry on in the clip 1.2 session; 2.4 in the 2.3 session; 3.4 and 3.5
   in the 3.3 session.
@@ -272,7 +301,7 @@ what you see matches the videos.
 - **Copilot varies from run to run:** its wording, the number of approval cards, and
   whether it edits files with a script or its own edit tool can differ from the video.
   Read each card and carry on. If clip 1.1's "I own this repo" prompt is refused, start a
-  new session (Current checkout, Interactive), send both 1.1 prompts again, and delete the
+  new session (New worktree off, Interactive), send both 1.1 prompts again, and delete the
   session that refused. Keep the one that read the file; clip 2.2 points back at it. If a
   **Review plan** card appears right after _Implement the plan._ in 1.4, pick **A)
   Approve and implement this plan**, then **Continue**. If a **Run outside the sandbox?**
@@ -310,6 +339,6 @@ It asks you to type `yes` first, because it discards work:
 
 Then it runs the usual setup checks. It prints three things it can't reset: delete old
 sessions in the Copilot app, set Tool permissions and the sandbox back (step 6: remove
-`demo-sensitive` from the **Denied** list, which clip 2.1 added, and turn **Sandbox new
-sessions** off), and start the app again with `npm start` and click **Reset sample
+`demo-sensitive` from the **Denied** list, which clip 2.1 added, and `.docker` from
+**Additional read-only**, which clip 2.3 added, and turn **Sandbox new sessions** off), and start the app again with `npm start` and click **Reset sample
 notes**.
