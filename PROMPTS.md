@@ -147,13 +147,13 @@ Show me src/app/notes/testing/note-fixtures.ts.
 
 ## Clip 3.4
 
-**3.4 step 1 (slash command)**
+**3.4 step 1 (slash command, pointed at the branch)**
 
 ```text
-/security-review
+/security-review Review this branch's changes compared to main.
 ```
 
-**3.4 step 1, if `/security-review` finds nothing to review** (it may look only at uncommitted changes)
+**3.4 step 1, fallback** (only if `/security-review` still ignores the branch)
 
 ```text
 Do a security review of this branch's changes compared to main.
