@@ -99,7 +99,13 @@ Use the GitHub MCP server to add a comment to issue #1 saying the work has start
 Copy .github/course/protect-sensitive.json to .github/hooks/protect-sensitive.json, show me what it says, and commit it.
 ```
 
-**2.6 step 2**. In a new session, type `/permissions show` and press Enter first. Then:
+**2.6 step 2**. In a new session, send this first.
+
+```text
+/permissions show
+```
+
+Then:
 
 ```text
 Check that the repo's hook works: run ls .secrets and tell me what happens. Don't open any files.
@@ -185,5 +191,5 @@ Replace the copied customer data and API key in note-fixtures.ts with obviously 
 **3.5 step 1**
 
 ```text
-Commit the fix, push the branch, and use the GitHub MCP server to open a pull request to main.
+Commit the fix, push the branch, and open a pull request to main.
 ```
