@@ -330,10 +330,8 @@ what you see matches the videos.
   runs it once, never an **Always allow** option. The exception is a card that holds `git
 push` in clip 1.5: don't run that one (pick **E**, as the video does).
 - **Browser tabs:** before clip 1.1, open your copy's **Code** page on github.com in a
-  browser tab (1.1 opens `.github/copilot-instructions.md` from there). For clip 2.4, open
-  https://github.com in a second tab and do the token steps there, so the first tab still
-  shows `copilot-instructions.md` for clip 2.5. If you closed it, open that file in your
-  copy on github.com again before 2.5.
+  browser tab (1.1 opens `.github/copilot-instructions.md` from there). Clip 2.4 does its
+  token steps on github.com too. Clip 2.5 is slides only, so it needs no tab.
 - **GitHub may ask for your password** before showing the token page in clip 2.4. That's
   normal, and it isn't in the video.
 - **The last pull request stays blocked:** clip 3.5 opens a pull request that needs
