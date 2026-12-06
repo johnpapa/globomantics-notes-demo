@@ -76,6 +76,15 @@ if { [ "$major" -eq 22 ] && { [ "$minor" -gt 22 ] || { [ "$minor" -eq 22 ] && [ 
 else
   fail "Node $node_version isn't supported. Install Node 24 LTS (24.15.0 or later). Node 22 (22.22.3 or later) and Node 26 or later also work; Node 23 and 25 don't."
 fi
+# On Windows (Git Bash), clip 2.6's repo hook runs in PowerShell 7 (pwsh), not bash.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    if command -v pwsh >/dev/null 2>&1; then
+      ok "PowerShell $(pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()' 2>/dev/null | tr -d '\r') (clip 2.6's hook runs in it on Windows)"
+    else
+      fail "PowerShell 7 (pwsh) not found. On Windows, clip 2.6's hook runs in it. Run: winget install --id Microsoft.PowerShell, open a new Git Bash window, and run this again."
+    fi ;;
+esac
 if docker info >/dev/null 2>&1; then
   ok "Docker is running"
 else

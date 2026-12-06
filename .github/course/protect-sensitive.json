@@ -4,8 +4,9 @@
     "preToolUse": [
       {
         "type": "command",
-        "matcher": "view|bash",
+        "matcher": "view|bash|powershell",
         "bash": "if grep -qF .secrets; then echo '{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"This repo blocks .secrets.\"}'; fi",
+        "powershell": "if ([Console]::In.ReadToEnd().Contains('.secrets')) { '{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"This repo blocks .secrets.\"}' }",
         "timeoutSec": 10
       }
     ]
