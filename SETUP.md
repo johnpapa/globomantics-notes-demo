@@ -35,10 +35,40 @@ Install these before you start:
 - **GitHub CLI** (`gh`). On a Mac, run `brew install gh`, or use the installer from
   https://cli.github.com. On Windows, run `winget install --id GitHub.cli`, then open a new
   Git Bash window. Check with `gh --version`.
+- **Windows only: PowerShell 7.** On Windows, the repo hook in clip 2.6 runs in PowerShell
+  7 (`pwsh`), not the PowerShell 5 that comes with Windows. Run
+  `winget install --id Microsoft.PowerShell`, then open a new Git Bash window. Check with
+  `pwsh --version`.
 
 The course is recorded on a Mac. On Windows, open **Git Bash** from the Start menu and run
 every command below there, not in PowerShell or Command Prompt. In Git Bash, `~/_git` is
 `C:\Users\<you>\_git`.
+
+### If you're on Windows
+
+The Copilot app works the same way on Windows. Where the video shows something
+Mac-only, an on-screen note gives the Windows version. Here they all are:
+
+- **Folder pickers:** where the video picks `~/_git/globomantics-notes-demo`, pick
+  `C:\Users\<you>\_git\globomantics-notes-demo`.
+- **Hidden folders (clips 2.1 and 2.3):** the video presses Cmd+Shift+Period, or
+  Cmd+Shift+G and a path. On Windows, type the path into the folder picker's address bar
+  and press Enter: `C:\Users\<you>\_git\globomantics-notes-demo\.secrets` in 2.1, and
+  `%USERPROFILE%\.docker` in 2.3. Or turn on **View** > **Show** > **Hidden items** in File
+  Explorer.
+- **Keyboard shortcuts:** where the video presses a Cmd shortcut on an approval card,
+  click the option instead.
+- **Commands on approval cards:** Copilot runs commands in PowerShell on Windows, so a
+  command on a card can look different from the video (for example, `Select-Object -Last
+  30` where the video shows `tail -30`). Read the card and pick the same option.
+- **The sandbox (Module 2):** it needs Windows 11 version 25H2 with update KB5124010 or
+  later, or 26H1 with KB5124006 or later (check with `winver`). The blocked read in clip
+  2.2 can show a different error than the video's `EPERM`, like `Access is denied`, or a
+  message that the sandbox policy isn't supported. Either way, the secrets stay out of
+  the chat. If you see the unsupported message, update Windows.
+- **The repo hook (clip 2.6):** the hook file has a `bash` line for macOS and Linux and a
+  `powershell` line for Windows. The `powershell` line needs PowerShell 7 (see **What you
+  need**).
 
 ## For AI agents
 
@@ -55,6 +85,9 @@ If a person asked you to run this setup:
   (https://github.com/login/device), and wait for it to finish before step 2. If you can
   only read a command's output after it ends, ask the person to run step 1 in their own
   terminal.
+- On Windows, step 3 stops with a `FAIL` if PowerShell 7 (`pwsh`) isn't installed. Tell
+  the person to run `winget install --id Microsoft.PowerShell` (it may ask them to approve),
+  then run step 3 again in a new shell.
 - Step 3 can take several minutes the first time, so give it a 10-minute timeout. It
   ends with exit code 0 when everything is ready. One `WARN` is fine: Docker isn't
   running (tell the person to start Docker Desktop). Any other `WARN` or `FAIL` makes it
@@ -71,7 +104,8 @@ If a person asked you to run this setup:
 - Steps 5 and 6 are marked **(person)**. Give them to the person word for word, with the
   script's final checklist, the full path of their clone (clip 1.1 asks them to pick that
   folder), and their issue number from step 3. Then tell them to read **Final checklist**
-  and **While you follow along** in this file before the first clip, and to delete the
+  and **While you follow along** (and, on Windows, **If you're on Windows**) in this file
+  before the first clip, and to delete the
   session you ran this setup in if it's in their Copilot app.
 
 ## 1. Sign in to the GitHub CLI (person)
@@ -171,7 +205,7 @@ the script reinstalls packages.
 
 ## 5. Start Docker and set up the GitHub MCP server (person)
 
-The GitHub MCP server runs on your Mac in Docker, and it reaches GitHub with a personal
+The GitHub MCP server runs on your computer in Docker, and it reaches GitHub with a personal
 access token you give it. It acts as whoever owns that token, so make one that can only
 touch your copy of the repo. (Clip 2.4 explains why.)
 
@@ -248,7 +282,7 @@ what you see matches the videos.
   Assisted and goes back to Always ask. 2.1 denies `.secrets`, turns off the
   internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
   internet and credentials back on, and lets the sandbox read Docker's settings folder
-  (`~/.docker`, read-only). The sandbox stays on for the rest of the course. 2.6 copies
+  (`~/.docker`, read-only; on Windows, `%USERPROFILE%\.docker`). The sandbox stays on for the rest of the course. 2.6 copies
   `.github/course/protect-sensitive.json` into `.github/hooks/` and commits it on your
   `tag-filtering` branch, so the rule ships with the repo.
 - **Adding your copy in clip 1.1:** click **+** next to **Sessions**, choose **Add local
