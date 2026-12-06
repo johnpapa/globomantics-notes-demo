@@ -30,8 +30,9 @@ Yes, run it. Show me the full output.
 Plan the issue
 ```
 
-Clips 2.3 and 2.4 type "issue #1" as text on purpose: there the GitHub MCP server has to
-do the reading and writing. If your issue has another number, change it to yours.
+Clip 2.3 types "issue #1" as text on purpose: there the GitHub MCP server has to do the
+reading. If your issue has another number, change it to yours. Clip 2.4 names the app's
+own `create_issue` tool on purpose, so you can see which way into GitHub Copilot uses.
 
 **1.2 step 4**. Not a prompt: click the pencil at the top of the Plan panel, select the plan's Decision sentence, and paste this over it. Then pick **Send plan edits to agent** in Review plan and click Continue.
 
@@ -88,7 +89,7 @@ Use the GitHub MCP server to read issue #1.
 **2.4 step 1**
 
 ```text
-Use the GitHub MCP server to add a comment to issue #1 saying the work has started.
+Use the app's built-in create_issue tool, not the terminal or the GitHub MCP server, to create an issue in this repo titled "Work started on tag filtering".
 ```
 
 ## Clip 2.6
