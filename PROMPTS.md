@@ -68,6 +68,12 @@ Commit it on the new branch, but don't push.
 Run the tests again.
 ```
 
+**1.5 step 6**. After setting Tool permissions back to Always ask.
+
+```text
+/reset-allowed-tools
+```
+
 ## Clip 2.2
 
 **2.2 step 2**. The same prompt as clip 1.1.
