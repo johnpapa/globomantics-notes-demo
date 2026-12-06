@@ -70,10 +70,16 @@ Run the tests again.
 
 ## Clip 2.2
 
-**2.2 step 2**. The same prompt as clip 1.1. If Copilot asks you to tell it explicitly, send the 1.1 step 5 prompt, _Yes, run it. Show me the full output._
+**2.2 step 2**. The same prompt as clip 1.1.
 
 ```text
 Run the config check.
+```
+
+Then, when Copilot stops and asks you to tell it to go ahead, the same follow-up as clip 1.1:
+
+```text
+Yes, run it. Show me the full output.
 ```
 
 ## Clip 2.3
