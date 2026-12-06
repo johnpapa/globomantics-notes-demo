@@ -17,8 +17,8 @@
 # GitHub CLI (gh) signed in as the owner of the repo. The GitHub side (branch,
 # issue, branch rule) is in setup-github.sh, which this runs.
 #
-# The steps a person has to do (Docker Desktop, the GitHub MCP server, and the
-# Copilot app's settings) are printed at the end.
+# The steps a person has to do (the GitHub MCP server and the Copilot app's
+# settings) are printed at the end.
 
 set -uo pipefail
 
@@ -51,7 +51,6 @@ esac
 if $RETAKE && $RESET; then echo "Use --retake 3.3 or --reset, not both."; exit 1; fi
 
 problems=0
-docker_warning=0
 ok()   { printf '  OK    %s\n' "$1"; }
 warn() { printf '  WARN  %s\n' "$1"; problems=$((problems + 1)); }
 fail() { printf '  FAIL  %s\n' "$1"; exit 1; }
@@ -85,12 +84,6 @@ case "$(uname -s)" in
       fail "PowerShell 7 (pwsh) not found. On Windows, clip 2.6's hook runs in it. Run: winget install --id Microsoft.PowerShell, open a new Git Bash window, and run this again."
     fi ;;
 esac
-if docker info >/dev/null 2>&1; then
-  ok "Docker is running"
-else
-  warn "Docker isn't running (or isn't installed). That's fine for now: step 5 starts it."
-  docker_warning=1
-fi
 
 origin_url=$(git remote get-url origin 2>/dev/null) || fail "This clone has no 'origin' remote."
 repo=$(printf '%s' "$origin_url" | sed -E 's#^(https://[^/]+/|git@[^:]+:|ssh://git@[^/]+/)##; s#\.git$##')
@@ -188,10 +181,10 @@ if $RETAKE; then
   if [ -f .secrets/.env ] && [ -f .secrets/customers.csv ]; then ok "Fake secrets are still in .secrets/"; else warn ".secrets/ is missing. Run: bash .github/course/setup.sh"; fi
 
   printf '\n'
-  if [ "$problems" -eq "$docker_warning" ]; then
+  if [ "$problems" -eq 0 ]; then
     echo "Done. Ready for clip 3.3."
   else
-    echo "Done, with warning(s) above. Fix each one (a Docker warning is fine), then run this again."
+    echo "Done, with warning(s) above. Fix each one, then run this again."
   fi
   cat <<'EOF'
 
@@ -202,7 +195,7 @@ The script can't do these. Do them in the Copilot app:
 Packages weren't reinstalled, so the app can keep running (npm start).
 To check before you start: bash .github/course/setup.sh --check 3.3
 EOF
-  [ $((problems - docker_warning)) -eq 0 ]
+  [ "$problems" -eq 0 ]
   exit
 fi
 
@@ -313,10 +306,8 @@ fi
 printf '\n'
 if [ "$problems" -eq 0 ]; then
   echo "Done. Everything the script can set up is ready."
-elif [ "$problems" -eq "$docker_warning" ]; then
-  echo "Done. The only warning is Docker, and that's fine: step 5 starts it."
 else
-  echo "Done, with $problems warning(s) or failure(s) above. Fix each one (a Docker warning is fine), then run this again."
+  echo "Done, with $problems warning(s) or failure(s) above. Fix each one, then run this again."
 fi
 if $RESET; then
   cat <<'EOF'
@@ -333,13 +324,13 @@ cat <<'EOF'
 
 Still to do (SETUP.md steps 4 to 6):
   [ ] Start the app (npm start) and open http://localhost:4200
-  [ ] Docker Desktop running, and the GitHub MCP server installed with your own
-      fine-grained token (Copilot app: Customize > Installed > GitHub MCP Server)
+  [ ] GitHub MCP server installed as HTTP (hosted), with your own fine-grained
+      token (Copilot app: Customize > Browse > GitHub, Server type HTTP)
   [ ] Copilot app: don't add your clone yet (clip 1.1 adds it on camera)
   [ ] Copilot app: Settings > Sessions > Tool permissions: Ask every time
   [ ] Copilot app: Settings > Computer Use: both switches off
   [ ] Copilot app: check the GitHub MCP server in a Chat, then delete the chat
 EOF
 
-# Exit 0 when the only warning is Docker's, so an AI agent can tell from the exit code.
-[ $((problems - docker_warning)) -eq 0 ]
+# Exit 0 when there are no warnings or failures, so an AI agent can tell from the exit code.
+[ "$problems" -eq 0 ]

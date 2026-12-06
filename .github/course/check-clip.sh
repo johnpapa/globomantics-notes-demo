@@ -49,10 +49,6 @@ secrets_there() {
   if [ -f .secrets/.env ] && [ -f .secrets/customers.csv ]; then ok "Fake secrets are in .secrets/"
   else warn ".secrets/ is missing. Run: bash .github/course/setup.sh"; fi
 }
-docker_running() {
-  if docker info >/dev/null 2>&1; then ok "Docker is running (the GitHub MCP server needs it)"
-  else warn "Docker isn't running, and this clip uses the GitHub MCP server. Start Docker Desktop."; fi
-}
 hook_committed() {
   if git cat-file -e "HEAD:$HOOK" 2>/dev/null; then ok "The repo hook from clip 2.6 is committed"
   else warn "The repo hook from clip 2.6 isn't committed on this branch ($HOOK)."; fi
@@ -112,7 +108,7 @@ can_push() {
 ASK="Tool permissions: Always ask"
 SANDBOX_OFF="Sandbox: Sandbox new sessions off, Denied empty, all four switches on"
 SANDBOX_LOCKED="Sandbox: Sandbox new sessions on, .secrets under Denied, Outbound internet and both credentials off"
-SANDBOX_OPEN="Sandbox: Sandbox new sessions on, .secrets under Denied, Outbound internet and both credentials on, .docker under Additional read-only"
+SANDBOX_OPEN="Sandbox: Sandbox new sessions on, .secrets under Denied, Outbound internet and both credentials on"
 M1_SESSION="The session from clip 1.2 is in the sidebar"
 
 printf '\nBefore clip %s\n' "$clip"
@@ -149,8 +145,7 @@ case "$clip" in
   2.3|2.4)
     on_branch "$WORK" "Clip 1.5 leaves you on it."
     clean_tree "Nothing in Module 2 changes files before clip 2.6."
-    docker_running
-    if [ "$clip" = "2.3" ]; then eye=("$ASK" "$SANDBOX_LOCKED (this clip opens it up)" "Customize > Installed > GitHub MCP Server has your real token")
+    if [ "$clip" = "2.3" ]; then eye=("$ASK" "$SANDBOX_LOCKED (this clip opens it up)" "Customize > Installed lists the GitHub MCP server as HTTP, with your real token")
     else eye=("$ASK" "$SANDBOX_OPEN" "The session from clip 2.3 is open" "github.com is signed in, and it asked for your password already today"); fi ;;
   2.5)
     ok "Nothing in your clone matters for this clip (slides and github.com)"

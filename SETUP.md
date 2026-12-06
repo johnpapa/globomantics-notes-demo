@@ -5,7 +5,7 @@ Copilot**. When you finish, your copy of the repo and your Copilot app start fro
 state as the course videos, so you can do every step you see.
 
 A setup script does most of the work. Only the steps marked **(person)** need you:
-signing in to GitHub, starting Docker, and the Copilot app's own settings. The course
+signing in to GitHub, adding the GitHub MCP server, and the Copilot app's own settings. The course
 itself uses the Copilot app and a web browser. The GitHub CLI is for this setup, but keep it
 signed in: git uses it to push in the last clip. You can follow this file yourself, or hand
 it to an AI agent (Claude, Cursor, GitHub Copilot, or another).
@@ -29,9 +29,6 @@ Install these before you start:
   **26 or later**, with npm 10 or later. Angular CLI 22 doesn't support Node 23 or 25.
   Check with `node -v`, and install it from https://nodejs.org if needed. On Windows, open
   a new Git Bash window after installing it.
-- **Docker Desktop**, from https://www.docker.com/products/docker-desktop/. Step 5 starts
-  it. The GitHub MCP server used in the course runs in a Docker container, so it can't
-  connect while Docker is stopped.
 - **GitHub CLI** (`gh`). On a Mac, run `brew install gh`, or use the installer from
   https://cli.github.com. On Windows, run `winget install --id GitHub.cli`, then open a new
   Git Bash window. Check with `gh --version`.
@@ -51,10 +48,9 @@ Mac-only, an on-screen note gives the Windows version. Here they all are:
 
 - **Folder pickers:** where the video picks `~/_git/globomantics-notes-demo`, pick
   `C:\Users\<you>\_git\globomantics-notes-demo`.
-- **Hidden folders (clips 2.1 and 2.3):** the video presses Cmd+Shift+Period, or
-  Cmd+Shift+G and a path. On Windows, type the path into the folder picker's address bar
-  and press Enter: `C:\Users\<you>\_git\globomantics-notes-demo\.secrets` in 2.1, and
-  `%USERPROFILE%\.docker` in 2.3. Or turn on **View** > **Show** > **Hidden items** in File
+- **Hidden folders (clip 2.1):** the video presses Cmd+Shift+Period. On Windows, type the
+  path into the folder picker's address bar and press Enter:
+  `C:\Users\<you>\_git\globomantics-notes-demo\.secrets`. Or turn on **View** > **Show** > **Hidden items** in File
   Explorer.
 - **Keyboard shortcuts:** where the video presses a Cmd shortcut on an approval card,
   click the option instead.
@@ -89,9 +85,8 @@ If a person asked you to run this setup:
   the person to run `winget install --id Microsoft.PowerShell` (it may ask them to approve),
   then run step 3 again in a new shell.
 - Step 3 can take several minutes the first time, so give it a 10-minute timeout. It
-  ends with exit code 0 when everything is ready. One `WARN` is fine: Docker isn't
-  running (tell the person to start Docker Desktop). Any other `WARN` or `FAIL` makes it
-  exit non-zero: stop and tell the person.
+  ends with exit code 0 when everything is ready. Any `WARN` or `FAIL` makes it exit
+  non-zero: stop and tell the person.
 - In step 4, start `npm start` in the background, check that http://localhost:4200
   loads, and stop it again. Tell the person to run `npm start` in a terminal in their
   clone when they start the course.
@@ -156,7 +151,7 @@ bash .github/course/setup.sh
 Add `--e2e` to also run the end-to-end tests (the first run downloads Chromium). It's safe
 to run again; it only adds what's missing. It:
 
-- checks your Node version, that Docker is running, and that git can sign in to push to
+- checks your Node version, and that git can sign in to push to
   your copy (the last clip pushes). If git has no name and email for commits, it sets
   them for this clone from your GitHub account (clips 1.5 and 3.5 commit).
 - turns on Issues and Actions in your copy, if they're off
@@ -174,8 +169,7 @@ to run again; it only adds what's missing. It:
 - switches your clone to an up-to-date `main`, installs packages (`npm ci`), and runs the
   unit tests (37 pass)
 
-**Check:** every line says `OK`. One `WARN` is fine to leave: Docker isn't running (step 5
-starts it). Fix any other `WARN` or `FAIL`, then run the script again. If it says your
+**Check:** every line says `OK`. Fix any `WARN` or `FAIL`, then run the script again. If it says your
 issue isn't #1, use your number wherever the course says "issue #1".
 
 ### If the script can't add the branch rule
@@ -203,14 +197,16 @@ names only. No affiliation with or endorsement by any real company." Leave it ru
 the course, or stop it with Ctrl+C. Stop it before you run the setup script again, because
 the script reinstalls packages.
 
-## 5. Start Docker and set up the GitHub MCP server (person)
+## 5. Set up the GitHub MCP server (person)
 
-The GitHub MCP server runs on your computer in Docker, and it reaches GitHub with a personal
-access token you give it. It acts as whoever owns that token, so make one that can only
-touch your copy of the repo. (Clip 2.4 explains why.)
+The course uses GitHub's own MCP server, the hosted version: it runs on GitHub's servers,
+so there's nothing to install. GitHub's docs recommend the hosted one for most people, and
+it's the one that works inside the Copilot app's sandbox (the app runs local servers, like
+the Docker version, inside the sandbox, where that one can't start). It reaches GitHub with
+a personal access token you give it, and it acts as whoever owns that token, so make one
+that can only touch your copy of the repo. (Clips 2.3 and 2.4 explain why.)
 
-1. Start **Docker Desktop** and wait until it says it's running.
-2. **Make a token.** On github.com, click your avatar, then **Settings** > **Developer
+1. **Make a token.** On github.com, click your avatar, then **Settings** > **Developer
    settings** > **Personal access tokens** > **Fine-grained tokens** > **Generate new
    token**. GitHub may ask for your password first.
    - **Token name:** something you'll recognize, like `Copilot course MCP`. It shows on
@@ -221,19 +217,20 @@ touch your copy of the repo. (Clip 2.4 explains why.)
    - **Permissions:** add **Issues** and **Pull requests**, both **Read and write**, and
      **Contents**, **Read-only**. GitHub adds **Metadata: Read-only** on its own.
    - Click **Generate token** and copy it. GitHub shows it only once.
-3. **Give it to the server.** In the Copilot app's left sidebar, click **Customize**, then
-   the **Installed** tab. Under **MCP Servers**, click **GitHub MCP Server**. Under
-   **Environment variables**, set `GITHUB_PERSONAL_ACCESS_TOKEN` to your token, replacing
-   the placeholder `YOUR_GITHUB_PERSONAL_ACCESS_TOKEN`, and save. Make sure the server is
-   switched on.
-   - **Not listed?** Install it from the **Browse** tab in **Customize** (search for
-     GitHub), then set the token as above.
-   - **Not in Browse either?** Add it yourself as a local server: name `github`, command
-     `docker`, arguments `run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN
-     ghcr.io/github/github-mcp-server`, and the environment variable
-     `GITHUB_PERSONAL_ACCESS_TOKEN` set to your token.
-   - **Calls fail with `401 Bad credentials`?** The server still has the placeholder, or a
-     token that expired.
+2. **Install the server.** In the Copilot app's left sidebar, click **Customize**, then
+   the **Browse** tab. Search for `github` and open **GitHub** (By GitHub). Then:
+   - **Server name:** leave it as `github`.
+   - **Server type:** pick **HTTP**, not **Local**. The **URL** fills in as
+     `https://api.githubcopilot.com/mcp`.
+   - **Headers:** click **+ Add header**. Name: `Authorization`. Value: `Bearer `
+     (with the space) followed by your token.
+   - Leave **OAuth Client ID** empty, and click **Save**.
+
+   On the **Installed** tab, the GitHub server should now be listed and switched on.
+   - **Already had a GitHub server installed** (for example the **Local** one, which runs
+     in Docker)? Remove it first, so the hosted one is the only GitHub server.
+   - **Calls fail with `401 Bad credentials`?** The header is missing `Bearer `, or the
+     token expired.
 
    Treat the token like a password: don't paste it into a chat, a prompt, or a file in
    the repo. Step 6 tries the server with a real read.
@@ -253,7 +250,7 @@ touch your copy of the repo. (Clip 2.4 explains why.)
    prompt, with your owner name and issue number:
    `Use the GitHub MCP server to read issue #1 in <you>/globomantics-notes-demo.` You
    should see the issue's text. If a card asks, pick the option that runs it once. If it
-   fails with `401`, go back to step 5.3.
+   fails with `401`, go back to step 5.2.
 5. **Clear the sidebar:** Right-click that chat, and any session you used to run this
    setup, and pick **Delete**, so your sidebar matches the videos.
 
@@ -264,10 +261,10 @@ what you see matches the videos.
 
 - [ ] `gh auth status` says you're signed in to github.com (step 1).
 - [ ] Your copy is public and has `main` and `feature/tag-filtering` (step 2).
-- [ ] The setup script finished with every line `OK`, apart from the Docker `WARN`, and
+- [ ] The setup script finished with every line `OK`, and
       you know your issue number (step 3).
 - [ ] The app runs at http://localhost:4200 (step 4).
-- [ ] Docker Desktop is running, and the GitHub MCP server has your own fine-grained
+- [ ] The GitHub MCP server is installed as **HTTP** (hosted), with your own fine-grained
       token, limited to your copy (step 5).
 - [ ] The Copilot app doesn't list globomantics-notes-demo yet (clip 1.1 adds it), Tool
       permissions is Ask every time, and Computer Use is off (step 6).
@@ -281,8 +278,7 @@ what you see matches the videos.
   between clips. In order: 1.2 switches to Plan, 1.4 to Interactive, and 1.5 tries
   Assisted and goes back to Always ask. 2.1 denies `.secrets`, turns off the
   internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
-  internet and credentials back on, and lets the sandbox read Docker's settings folder
-  (`~/.docker`, read-only; on Windows, `%USERPROFILE%\.docker`). The sandbox stays on for the rest of the course. 2.6 copies
+  internet and credentials back on. The sandbox stays on for the rest of the course. 2.6 copies
   `.github/course/protect-sensitive.json` into `.github/hooks/` and commits it on your
   `tag-filtering` branch, so the rule ships with the repo.
 - **Adding your copy in clip 1.1:** click **+** next to **Sessions**, choose **Add local
@@ -300,7 +296,7 @@ what you see matches the videos.
   1.5, 3.1 and 3.2 carry on in the clip 1.2 session; 2.4 and the start of 2.6 in the 2.3
   session (2.6 then starts a new session to test the hook); 3.4 and 3.5 in the 3.3
   session.
-- **Coming back another day:** start Docker Desktop first. Your sessions and the app's
+- **Coming back another day:** your sessions and the app's
   settings stay where the last clip left them, so pick up at the next clip, in the
   session above.
 - **Your names:** where the course says "issue #1" or shows a folder like
@@ -365,8 +361,7 @@ It asks you to type `yes` first, because it discards work:
 
 Then it runs the usual setup checks. It prints three things it can't reset: delete old
 sessions in the Copilot app, set Tool permissions (step 6) and the sandbox back (remove
-`.secrets` from the **Denied** list, which clip 2.1 added, and `.docker` from
-**Additional read-only**, which clip 2.3 added, and turn **Sandbox new sessions** off), and start the app again with `npm start` and click **Reset sample
+`.secrets` from the **Denied** list, which clip 2.1 added, and turn **Sandbox new sessions** off), and start the app again with `npm start` and click **Reset sample
 notes**.
 
 ### Redo only clips 3.3 to 3.5
