@@ -44,7 +44,7 @@ every command below there, not in PowerShell or Command Prompt. In Git Bash, `~/
 ### If you're on Windows
 
 The Copilot app works the same way on Windows. Where the video shows something
-Mac-only, an on-screen note gives the Windows version. Here they all are:
+Mac-only, an on-screen note gives the Windows version:
 
 - **Folder pickers:** where the video picks `~/_git/globomantics-notes-demo`, pick
   `C:\Users\<you>\_git\globomantics-notes-demo`.
@@ -54,6 +54,8 @@ Mac-only, an on-screen note gives the Windows version. Here they all are:
   Explorer.
 - **Keyboard shortcuts:** where the video presses a Cmd shortcut on an approval card,
   click the option instead.
+These differences have no on-screen note, because you don't do anything differently:
+
 - **Commands on approval cards:** Copilot runs commands in PowerShell on Windows, so a
   command on a card can look different from the video (for example, `Select-Object -Last
   30` where the video shows `tail -30`). Read the card and pick the same option.
