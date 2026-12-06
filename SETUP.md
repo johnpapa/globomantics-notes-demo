@@ -201,8 +201,8 @@ the script reinstalls packages.
 
 The course uses GitHub's own MCP server, the hosted version: it runs on GitHub's servers,
 so there's nothing to install. GitHub's docs recommend the hosted one for most people, and
-it's the one that works inside the Copilot app's sandbox (the app runs local servers, like
-the Docker version, inside the sandbox, where that one can't start). It reaches GitHub with
+it's the one that works inside the Copilot app's sandbox (the app runs **Local** servers
+inside the sandbox, where GitHub's Local version can't start). It reaches GitHub with
 a personal access token you give it, and it acts as whoever owns that token, so make one
 that can only touch your copy of the repo. (Clips 2.3 and 2.4 explain why.)
 
@@ -227,8 +227,7 @@ that can only touch your copy of the repo. (Clips 2.3 and 2.4 explain why.)
    - Leave **OAuth Client ID** empty, and click **Save**.
 
    On the **Installed** tab, the GitHub server should now be listed and switched on.
-   - **Already had a GitHub server installed** (for example the **Local** one, which runs
-     in Docker)? Remove it first, so the hosted one is the only GitHub server.
+   - **Already had a GitHub server installed** (for example as **Local**)? Remove it first, so the hosted one is the only GitHub server.
    - **Calls fail with `401 Bad credentials`?** The header is missing `Bearer `, or the
      token expired.
 
