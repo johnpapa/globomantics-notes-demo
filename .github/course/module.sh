@@ -220,7 +220,7 @@ case "$module" in
   1)
     todo+=(
       "Copilot app: if you got as far as Module 2: Settings > Repositories > globomantics-notes-demo > Sandbox. Turn Sandbox new sessions off and clear the Denied list."
-      "Copilot app: delete every session under globomantics-notes-demo in the sidebar (right-click it, then Delete)."
+      "Copilot app: delete every session under globomantics-notes-demo in the sidebar, like \"Plan tag-based notes filtering\" and \"GitHub issue retrieval\" (right-click it, then Delete)."
       "Copilot app: remove globomantics-notes-demo from the sidebar. Clip 1.1 adds it back."
       "Copilot app: Settings > Sessions > Tool permissions: Ask every time."
       "Notes app (npm start, then http://localhost:4200): click Reset sample notes."
@@ -229,12 +229,12 @@ case "$module" in
     todo+=(
       "Copilot app: Settings > Sessions > Tool permissions: Ask every time. (Clip 1.5 tries Assisted.)"
       "Copilot app: Settings > Repositories > globomantics-notes-demo > Sandbox: Sandbox new sessions off, Denied list empty. (Clip 2.1 turns it on.)"
-      "Copilot app: in the sidebar, keep your Module 1 session (clip 2.2 points at it). Delete any session from an earlier Module 2 run."
+      "Copilot app: in the sidebar, keep the \"Plan tag-based notes filtering\" session (your clip 1.2 session; its first message is \"Plan the issue #1\"). Clip 2.2 points at it. Delete any other session, like \"GitHub issue retrieval\" from an earlier Module 2 run."
       "Copilot app: Customize > Installed lists the GitHub MCP server (HTTP, with your token). Clip 2.3 uses it. Setup is SETUP.md step 5."
     ) ;;
   3)
     todo+=(
-      "Copilot app: in the sidebar, keep your Module 1 session (clip 3.1 goes back to it). Delete any session from an earlier Module 3 run."
+      "Copilot app: in the sidebar, keep the \"Plan tag-based notes filtering\" session (your clip 1.2 session; its first message is \"Plan the issue #1\"), which clip 3.1 goes back to, and the \"GitHub issue retrieval\" session (from clip 2.3; its first message is \"Use the GitHub MCP server to read issue #1.\"). Delete any other session, like one from an earlier Module 3 run (its first message is \"Switch to the feature/tag-filtering branch.\")."
       "Copilot app: leave the sandbox the way Module 2 left it: Sandbox new sessions on, .secrets under Denied, internet and credentials on."
       "Copilot app: Settings > Sessions > Tool permissions: Ask every time."
     )
