@@ -126,6 +126,12 @@ Check that the repo's hook works: run ls .secrets and tell me what happens. Don'
 
 ## Clip 3.1
 
+**3.1 step 1**. In the clip 1.2 session, type this first.
+
+```text
+/sandbox on
+```
+
 **3.1 step 2**
 
 ```text

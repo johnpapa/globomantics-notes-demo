@@ -286,7 +286,8 @@ what you see matches the videos.
   between clips. In order: 1.2 switches to Plan, 1.4 to Interactive, and 1.5 tries
   Assisted and goes back to Always ask. 2.1 denies `.secrets`, turns off the
   internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
-  internet and credentials back on. The sandbox stays on for the rest of the course. 2.6 copies
+  internet and credentials back on. The sandbox stays on for the rest of the course. 3.1 types
+  `/sandbox on` in the clip 1.2 session, because that session started before the sandbox. 2.6 copies
   `.github/course/protect-sensitive.json` into `.github/hooks/` and commits it on your
   `my/tag-filtering` branch, so the rule ships with the repo.
 - **Adding your copy in clip 1.1:** click **+** next to **Sessions**, choose **Add local
@@ -314,7 +315,7 @@ what you see matches the videos.
 - **Before clip 3.3:** clip 3.2 ends with `git status` saying `working tree clean`. If
   yours lists files, use the extra 3.2 prompt in PROMPTS.md first, or the branch switch
   in 3.3 fails.
-- **Clips 3.3 to 3.5 run in the sandbox:** if a command prints `Operation not permitted`
+- **Module 3 runs in the sandbox:** if a command prints `Operation not permitted`
   for `.secrets`, that's the sandbox keeping even git and the tests out of that folder.
   Don't let Copilot run outside the sandbox.
 - **Redoing a module:** use `setup.sh --module` with that module's number (see "Redo a
