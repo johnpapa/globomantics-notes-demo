@@ -9,6 +9,9 @@ is fabricated: no real credentials, customer data, or production code.
 > **Taking the course? Start with [SETUP.md](SETUP.md).** It lists everything you need and
 > walks you through a 10-minute setup of your own copy, so you can follow every clip. Do it
 > by hand, or hand it to your AI agent.
+>
+> **Finished the course?** [TEAM-CHECKLIST.md](TEAM-CHECKLIST.md) is one page to take to
+> your team and your admin.
 
 Globomantics is Pluralsight's fictional company. Fictional names only. No
 affiliation with or endorsement by any real company.
