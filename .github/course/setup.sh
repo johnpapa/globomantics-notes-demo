@@ -326,7 +326,10 @@ Still to do (SETUP.md steps 4 to 6):
   [ ] Start the app (npm start) and open http://localhost:4200
   [ ] GitHub MCP server installed as HTTP (hosted), with your own fine-grained
       token (Copilot app: Customize > Browse > GitHub, Server type HTTP)
-  [ ] Copilot app: don't add your clone yet (clip 1.1 adds it on camera)
+  [ ] Copilot app: wait to add your ~/_git/globomantics-notes-demo folder.
+      Clip 1.1 adds it to the app as a repository, and you do it with the
+      video. Already in the app's sidebar and you haven't watched clip 1.1?
+      Remove it. Past clip 1.1? Leave it.
   [ ] Copilot app: Settings > Sessions > Tool permissions: Ask every time
   [ ] Copilot app: Settings > Computer Use: both switches off
   [ ] Copilot app: check the GitHub MCP server in a Chat, then delete the chat

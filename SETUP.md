@@ -139,8 +139,10 @@ anything, rename that repo on github.com (**Settings**, **General**, **Repositor
 and run these again. If it created your copy but then printed an error from git, or `cd
 globomantics-notes-demo` says there's no such folder, GitHub was still making your copy.
 Don't run `gh repo create` again. Wait a few seconds, then run
-`cd ~/_git && rm -rf globomantics-notes-demo && gh repo clone globomantics-notes-demo && cd globomantics-notes-demo`. The Copilot app doesn't know about your clone yet; clip 1.1 adds
-it.
+`cd ~/_git && rm -rf globomantics-notes-demo && gh repo clone globomantics-notes-demo && cd globomantics-notes-demo`.
+
+Your clone is the `~/_git/globomantics-notes-demo` folder. You'll add it to the Copilot
+app later, in clip 1.1, along with the video.
 
 ## 3. Run the setup script
 
@@ -238,10 +240,13 @@ that can only touch your copy of the repo. (Clips 2.3 and 2.4 explain why.)
 
 ## 6. Set the Copilot app's starting state (person)
 
-1. **Don't add your clone to the app yet.** Clip 1.1 adds it on camera, so you add it
-   along with the video. If the app already lists a **globomantics-notes-demo** (for
-   example, a clone you added to read this file), remove it from the app's sidebar, so
-   the one you add in clip 1.1 is your copy.
+1. **Wait to add your clone to the Copilot app.** Your clone is the
+   `~/_git/globomantics-notes-demo` folder from step 2. Clip 1.1 starts by adding that
+   folder to the Copilot app as a repository (**+** next to **Sessions** > **Add local
+   folder or repository**), so you do that step along with the video. If the app
+   already lists **globomantics-notes-demo** and you haven't watched clip 1.1 yet, remove
+   it from the app's sidebar, so you start where the video starts. If you're past clip
+   1.1 and running setup again, leave it there.
 2. **Tool permissions:** Click the gear at the bottom left (**Settings**), then
    **Sessions** > **Tool permissions**, and pick **Ask every time**. The mode menu calls
    the same setting **Always ask**. Clip 1.1 picks the mode on camera.
