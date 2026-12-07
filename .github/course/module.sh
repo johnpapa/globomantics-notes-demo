@@ -225,7 +225,7 @@ case "$module" in
     ) ;;
   3)
     todo+=(
-      "Copilot app: in the sidebar, keep your Module 1 session (clip 3.1 goes back to it). Delete any session from an earlier Module 3 run."
+      "Copilot app: in the sidebar, keep your Module 1 and Module 2 sessions (clip 3.1 goes back to the Module 1 one). Delete any session from an earlier Module 3 run, and the 1.1 config check session if it's still there (it holds the printed secrets)."
       "Copilot app: leave the sandbox the way Module 2 left it: Sandbox new sessions on, .secrets under Denied, internet and credentials on."
       "Copilot app: Settings > Sessions > Tool permissions: Ask every time."
     )
@@ -235,6 +235,8 @@ case "$module" in
       todo+=("github.com, before clip 3.5: Settings > Rules > Rulesets > Protect main. Remove everyone under Bypass list, or the merge isn't blocked.")
     fi ;;
 esac
+
+todo+=("Copilot app: every new session in this course runs in your clone. When you start one, click the branch under the prompt box and check New worktree is off.")
 
 printf '\nYour checklist (the script can'"'"'t do these for you):\n'
 for t in "${todo[@]}"; do printf '  [ ] %s\n' "$t"; done
