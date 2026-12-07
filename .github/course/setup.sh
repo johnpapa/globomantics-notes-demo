@@ -8,9 +8,11 @@
 # needs, and ends with a short checklist for the Copilot app. --reset is the same
 # as --module 1 (start the course over). Both ask you to type yes before they throw
 # work away; add --yes to skip that question.
-# Add --retake 3.3 to go back to the start of clip 3.3 only. It undoes clips 3.3 to
-# 3.5 and keeps the my/tag-filtering branch from clips 1.5 and 2.6, so you don't have
-# to redo Modules 1 and 2. It asks you to type yes first, too.
+# Add --retake and a clip number, like --retake 1.4, to go back to where that clip
+# starts and try it again. It undoes only that clip's work, keeps everything before
+# it, and doesn't reinstall packages. Clips that share a session go back together:
+# 1.4 and 1.5 to the start of 1.2, 3.2 to 3.1, and 3.4 and 3.5 to 3.3. It asks you
+# to type yes before it throws work away, too.
 # Add --check and a clip number, like --check 3.3, to check that your clone is
 # where that clip expects it to be. It only looks; it changes nothing.
 #
@@ -40,7 +42,7 @@ while [ $# -gt 0 ]; do
     --retake=*) RETAKE=${1#--retake=} ;;
     --check) CHECK=${2:-none}; [ $# -gt 1 ] && shift ;;
     --check=*) CHECK=${1#--check=} ;;
-    *) echo "Unknown option: $1 (use --e2e, --module 1|2|3, --reset, --retake 3.3, --check <clip>, and/or --yes)"; exit 1 ;;
+    *) echo "Unknown option: $1 (use --e2e, --module 1|2|3, --reset, --retake <clip>, --check <clip>, and/or --yes)"; exit 1 ;;
   esac
   shift
 done
@@ -48,13 +50,14 @@ if [ -n "$CHECK" ]; then
   exec bash "$(dirname "$0")/check-clip.sh" "$CHECK"
 fi
 if [ -n "$MODULE" ]; then
-  [ -n "$RETAKE" ] && { echo "Use --module or --retake 3.3, not both."; exit 1; }
+  [ -n "$RETAKE" ] && { echo "Use --module or --retake, not both."; exit 1; }
   exec bash "$(dirname "$0")/module.sh" "$MODULE" "$ASSUME_YES"
 fi
 case "$RETAKE" in
   "") RETAKE=false ;;
   3.3|3.4|3.5) RETAKE=true ;;
-  *) echo "--retake only knows clip 3.3 (it covers 3.3 to 3.5), like: --retake 3.3. To redo a whole module, use --module 1, 2 or 3."; exit 1 ;;
+  1.[1-5]|2.[1-6]|3.[12]) exec bash "$(dirname "$0")/retake.sh" "$RETAKE" "$ASSUME_YES" ;;
+  *) echo "Which clip? Use a clip number from 1.1 to 3.5, like: --retake 1.4. To redo a whole module, use --module 1, 2 or 3."; exit 1 ;;
 esac
 
 problems=0

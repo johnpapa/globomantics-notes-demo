@@ -92,8 +92,8 @@ If a person asked you to run this setup:
 - In step 4, start `npm start` in the background, check that http://localhost:4200
   loads, and stop it again. Tell the person to run `npm start` in a terminal in their
   clone when they start the course.
-- Don't run `setup.sh --module 1`, `2` or `3` unless the person asks you to redo a
-  module. It can throw work away, so it asks them to type `yes`; when they've asked, add
+- Don't run `setup.sh --module 1`, `2` or `3`, or `--retake`, unless the person asks you to redo a
+  module or a clip. It can throw work away, so it asks them to type `yes`; when they've asked, add
   `--yes`. Pass on its "Your checklist" lines to the person: they're steps in the
   Copilot app that only a person can do.
 - Don't open, read, or copy anything in `.secrets/`. setup.sh writes fake values there,
@@ -371,6 +371,19 @@ and asks you to type `yes`. It ends with **Your checklist**: the few steps in th
 Copilot app (and on github.com) that only you can do for that module, like setting Tool
 permissions back or deleting sessions from your earlier run. `--reset` does the same as
 `--module 1`. The app can keep running while it works.
+
+### Redo one clip
+
+To try one clip again, give `--retake` its clip number:
+
+```bash
+bash .github/course/setup.sh --retake 1.4
+```
+
+It undoes only what that clip changed and keeps everything before it. It asks you to type
+`yes` before it throws work away, it doesn't reinstall packages, and it ends with the one or
+two things to do in the Copilot app, like deleting that clip's session. Clips that share a
+session go back together: 1.4 and 1.5 go back to the start of 1.2, and 3.2 goes back to 3.1.
 
 ### Redo only clips 3.3 to 3.5
 
