@@ -143,13 +143,7 @@ Which files have you changed, and what did you change for dark mode?
 **3.2 step 2**
 
 ```text
-Undo the dark mode changes, and delete any new files you made for them.
-```
-
-**3.2 step 3**
-
-```text
-Go back to tag filtering only, and show me git status.
+Undo the dark mode changes, delete any new files you made for them, and show me git status.
 ```
 
 **Only if `git status` doesn't say `working tree clean`.** Clip 3.3 needs a clean working
