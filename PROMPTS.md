@@ -68,7 +68,7 @@ Commit it on the new branch, but don't push.
 Run the tests again.
 ```
 
-**1.5 step 6**. After setting Tool permissions back to Always ask.
+**1.5 step 6**. After setting Tool permissions back to Always ask. Press Enter twice.
 
 ```text
 /reset-allowed-tools

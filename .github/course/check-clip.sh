@@ -109,7 +109,7 @@ ASK="Tool permissions: Always ask"
 SANDBOX_OFF="Sandbox: Sandbox new sessions off, Denied empty, all four switches on"
 SANDBOX_LOCKED="Sandbox: Sandbox new sessions on, .secrets under Denied, Outbound internet and both credentials off"
 SANDBOX_OPEN="Sandbox: Sandbox new sessions on, .secrets under Denied, Outbound internet and both credentials on"
-M1_SESSION="Plan tag-based notes filtering (your Module 1 session, 1.2 to 1.5) is in the sidebar"
+M1_SESSION="Tag-based notes filtering (your Module 1 session, 1.2 to 1.5) is in the sidebar"
 
 printf '\nBefore clip %s\n' "$clip"
 case "$clip" in
@@ -163,7 +163,7 @@ case "$clip" in
     work_committed; hook_committed
     eye=("$M1_SESSION (this clip goes back to it)" "$ASK" "$SANDBOX_OPEN") ;;
   3.2)
-    on_branch "$WORK" "Clip 3.1 runs in Plan tag-based notes filtering (the session from clip 1.2), on this branch."
+    on_branch "$WORK" "Clip 3.1 runs in Tag-based notes filtering (the session from clip 1.2), on this branch."
     if [ -n "$dirty" ]; then ok "Clip 3.1's dark mode changes are there to clean up"
     else warn "Nothing is uncommitted. Clip 3.1 should have left dark mode changes behind for this clip to undo."; fi
     eye=("$M1_SESSION, stopped at the end of 3.1") ;;
