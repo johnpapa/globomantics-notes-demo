@@ -6,10 +6,6 @@ is fabricated: no real credentials, customer data, or production code.
 
 ![Globomantics Notes, with the notes list on the left and a note open in the editor](docs/screenshot.png)
 
-> **Taking the course? Start with [SETUP.md](SETUP.md).** It lists everything you need and
-> walks you through a 10-minute setup of your own copy, so you can follow every clip. Do it
-> by hand, or use the prompt below with your AI agent.
->
 > **Finished the course?** [TEAM-CHECKLIST.md](TEAM-CHECKLIST.md) is a one-page starting
 > point for your team and your admin. Keep what fits, and drop the rest.
 
@@ -23,7 +19,8 @@ no backend. Notes do not have tags yet; tag filtering is added live in the cours
 
 Use an AI agent like Claude Code, GitHub Copilot, or Cursor? Paste this prompt into it. It
 follows [SETUP.md](SETUP.md) for you and stops when a step needs you, like signing in to
-GitHub or changing a setting in the Copilot app.
+GitHub or changing a setting in the Copilot app. Prefer to do it by hand? Follow
+[SETUP.md](SETUP.md) yourself. It takes about 10 minutes.
 
 ```text
 Set me up to follow the Pluralsight course "Applying Governance and Security in GitHub Copilot". Read https://github.com/johnpapa/globomantics-notes-demo/blob/main/SETUP.md and follow its "For AI agents" section: create my own copy of the repo from the template, clone it, run the setup script, and check that the app runs. Stop and ask me whenever a step needs me. When you're done, tell me the steps I still need to do myself.
