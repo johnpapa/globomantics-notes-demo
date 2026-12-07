@@ -95,7 +95,7 @@ merge_rule() {
   else warn "The Protect main rule isn't active. Settings > Rules > Rulesets > Protect main."; fi
   bypass=$(gh api "repos/$repo/rulesets/$id" --jq '.bypass_actors | length' 2>/dev/null)
   if [ "${bypass:-0}" = "0" ]; then ok "Nobody can bypass it"
-  else warn "Its bypass list isn't empty, so the merge box will offer a bypass. Settings > Rules > Rulesets > Protect main > remove everyone under Bypass list."; fi
+  else warn "Its bypass list isn't empty, so the PR's Merge pull request button will offer a bypass. Settings > Rules > Rulesets > Protect main > remove everyone under Bypass list."; fi
 }
 can_push() {
   if GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never git push --dry-run --quiet origin refs/remotes/origin/main:refs/heads/main >/dev/null 2>&1; then

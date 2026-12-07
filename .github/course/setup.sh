@@ -175,8 +175,8 @@ if $RETAKE; then
   cat <<'EOF'
 
 Your checklist (do these by hand; the script can't reach the Copilot app):
-  [ ] Delete the session you started in clip 3.3 (named something like Switch to
-      feature/tag-filtering branch): right-click it, then Delete
+  [ ] Delete the session you started in clip 3.3: Switch git branch, or Add tag
+      filtering if clip 3.5 opened its pull request. Right-click it, then Delete
   [ ] Leave the sandbox as it is (on, with .secrets denied)
   [ ] Leave Plan tag-based notes filtering (the clip 1.2 session) alone
 Packages weren't reinstalled, so the app can keep running (npm start).
