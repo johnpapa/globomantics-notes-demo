@@ -84,3 +84,7 @@ npm run build
 | `.github/workflows/setup-course.yml`       | Optional: from the Actions tab, rebuilds `teammate/tag-filtering` and creates the course issue. It can't add the branch rule; setup.sh does all of it |
 | `.github/course/`                          | The setup scripts, the course issue text, the branch rule that SETUP.md uses, and the repo hook clip 2.6 copies into `.github/hooks/`                |
 | `.github/workflows/ci.yml`                 | Runs unit tests and a build (`build-and-test`) and Playwright tests (`e2e`) on pull requests                                                         |
+
+## License
+
+[MIT](LICENSE)
