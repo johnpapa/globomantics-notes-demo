@@ -12,6 +12,12 @@
 
 set -uo pipefail
 
+# Everything runs inside main(), so bash reads the whole file before it starts. The
+# script switches branches, and that can change or remove this file on disk mid-run.
+# (Empty arrays use ${a[@]+"${a[@]}"}, because macOS bash 3.2 with set -u treats
+# "${a[@]}" on an empty array as unbound.)
+main() {
+
 module=${1:-}
 ASSUME_YES=${2:-false}
 case "$module" in
@@ -40,6 +46,9 @@ repo=$(git remote get-url origin 2>/dev/null | sed -E 's#^(https://[^/]+/|git@[^
 [ "$(gh api "repos/$repo" --jq .permissions.admin 2>/dev/null)" = "true" ] \
   || stop "$repo isn't your copy, or gh is signed in as someone else. Run this in the clone from SETUP.md step 2."
 git fetch --quiet --prune origin || stop "Couldn't reach GitHub. Check your connection and run this again."
+# The fake-secrets writer isn't on older branches, so keep a copy before switching.
+secrets_writer=$(mktemp)
+cp .github/course/fake-secrets.sh "$secrets_writer" 2>/dev/null || stop "Missing .github/course/fake-secrets.sh. Run: git pull, then this again."
 
 printf '\nGetting %s ready for Module %s\n' "$repo" "$module"
 
@@ -72,7 +81,7 @@ fi
 
 if [ ${#lose[@]} -gt 0 ]; then
   printf '\n  This throws away work from an earlier run:\n'
-  for l in "${lose[@]}"; do printf '    - %s\n' "$l"; done
+  for l in ${lose[@]+"${lose[@]}"}; do printf '    - %s\n' "$l"; done
   if [ "$ASSUME_YES" = true ]; then
     echo "  (--yes given, so not asking)"
   elif [ -t 0 ]; then
@@ -158,7 +167,7 @@ case "$module" in
              || problem "Couldn't delete local branch $b. If a worktree uses it, run: git worktree list, then git worktree remove --force <that folder>." ;;
       esac
     done
-    if bash .github/course/fake-secrets.sh; then did "Wrote the fake secrets in .secrets/ again (clip 1.1 reads them)"; else problem "Couldn't write .secrets/"; fi
+    if bash "$secrets_writer"; then did "Wrote the fake secrets in .secrets/ again (clip 1.1 reads them)"; else problem "Couldn't write .secrets/"; fi
     ;;
   2|3)
     if ! has_branch "$WORK"; then
@@ -178,7 +187,7 @@ case "$module" in
       fi
     fi
     [ -f .secrets/.env ] && [ -f .secrets/customers.csv ] \
-      || { bash .github/course/fake-secrets.sh && did "Wrote the fake secrets in .secrets/ (they were missing)"; }
+      || { bash "$secrets_writer" && did "Wrote the fake secrets in .secrets/ (they were missing)"; }
     ;;
 esac
 
@@ -200,9 +209,9 @@ printf '\n'
 if [ ${#done_lines[@]} -eq 0 ] && [ "$problems" -eq 0 ]; then
   echo "  Nothing needed changing. Your clone and GitHub were already where Module $module starts."
 else
-  for l in "${done_lines[@]}"; do printf '  ✓  %s\n' "$l"; done
+  for l in ${done_lines[@]+"${done_lines[@]}"}; do printf '  ✓  %s\n' "$l"; done
 fi
-for l in "${problem_lines[@]}"; do printf '  !  %s\n' "$l"; done
+for l in ${problem_lines[@]+"${problem_lines[@]}"}; do printf '  !  %s\n' "$l"; done
 
 ruleset=$(gh api "repos/$repo/rulesets" --jq '.[] | select(.name == "Protect main") | .id' 2>/dev/null | head -n 1)
 bypass=$([ -n "$ruleset" ] && gh api "repos/$repo/rulesets/$ruleset" --jq '.bypass_actors | length' 2>/dev/null)
@@ -237,7 +246,7 @@ case "$module" in
 esac
 
 printf '\nYour checklist (the script can'"'"'t do these for you):\n'
-for t in "${todo[@]}"; do printf '  [ ] %s\n' "$t"; done
+for t in ${todo[@]+"${todo[@]}"}; do printf '  [ ] %s\n' "$t"; done
 
 printf '\n'
 if [ "$problems" -eq 0 ]; then
@@ -246,3 +255,6 @@ else
   echo "Fix the $problems thing(s) marked ! above, then run this again."
 fi
 [ "$problems" -eq 0 ]
+
+}
+main "$@"
