@@ -1,8 +1,10 @@
-# Take it to your team
+# A starting point for your team
 
-A one-page checklist from the course **Applying Governance and Security in GitHub
-Copilot**. The first two parts are yours to do. The third is what to ask your admin for.
-Each line links to the GitHub docs page behind it.
+These are the ideas from the course **Applying Governance and Security in GitHub
+Copilot**, on one page. It's a starting point, not a standard. Every team is different, so
+copy it, keep what fits yours, change what doesn't, and drop the rest. The first two parts
+are things you can do yourself. The third is a list of things to talk over with your
+admin. Each line links to the GitHub docs page behind it.
 
 ## You, in the GitHub Copilot app
 
@@ -21,7 +23,7 @@ Each line links to the GitHub docs page behind it.
 - [ ] **Instructions to guide Copilot:** `.github/copilot-instructions.md` or `AGENTS.md`. They guide. They don't enforce. ([Custom instructions](https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions))
 - [ ] **A hook to deny what the team never wants:** a `preToolUse` hook in `.github/hooks/`. It checks the text of a request, so pair it with the sandbox. ([About hooks](https://docs.github.com/en/copilot/concepts/customizations/hooks), [Hooks reference](https://docs.github.com/en/copilot/reference/hooks-reference))
 
-## Ask your admin
+## Talk over with your admin
 
 - [ ] **Require the sandbox, and block running outside it.** ([Enterprise managed settings](https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings))
 - [ ] **Turn off Approve all for everyone,** and Assisted too if your team needs that. ([Enterprise managed settings](https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings))

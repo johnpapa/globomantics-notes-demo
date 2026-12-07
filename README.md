@@ -10,8 +10,8 @@ is fabricated: no real credentials, customer data, or production code.
 > walks you through a 10-minute setup of your own copy, so you can follow every clip. Do it
 > by hand, or hand it to your AI agent.
 >
-> **Finished the course?** [TEAM-CHECKLIST.md](TEAM-CHECKLIST.md) is one page to take to
-> your team and your admin.
+> **Finished the course?** [TEAM-CHECKLIST.md](TEAM-CHECKLIST.md) is a one-page starting
+> point for your team and your admin. Keep what fits, and drop the rest.
 
 Globomantics is Pluralsight's fictional company. Fictional names only. No
 affiliation with or endorsement by any real company.
