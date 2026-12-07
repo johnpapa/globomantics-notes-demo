@@ -177,13 +177,13 @@ case "$clip" in
     clean_tree "Clip 3.3 only reads."
     if grep -q 'globomantics-demo-0000' "$FIXTURE" 2>/dev/null; then ok "The test fixture still has the copied data for the review to find"
     else warn "$FIXTURE doesn't have the copied data any more. Run: bash .github/course/setup.sh --retake 3.3"; fi
-    eye=("Switch to feature/tag-filtering branch (the session from clip 3.3) is open" "$ASK") ;;
+    eye=("Switch git branch (the session from clip 3.3) is open" "$ASK") ;;
   3.5)
     on_branch "$PREPARED" "Clips 3.3 to 3.5 run on it."
     if printf '%s\n' "$dirty" | grep -q 'note-fixtures.ts'; then ok "Clip 3.4's fix to the test fixture is there, not committed yet"
     else warn "The fix from clip 3.4 isn't waiting to be committed. This clip commits and pushes it."; fi
     no_open_prs; merge_rule; can_push
-    eye=("Switch to feature/tag-filtering branch (the session from clips 3.3 and 3.4) is open" "$ASK" "$SANDBOX_OPEN (the push needs both credentials on)" "Deck m3 is ready on the From asking to enforcing slide") ;;
+    eye=("Switch git branch (the session from clips 3.3 and 3.4) is open" "$ASK" "$SANDBOX_OPEN (the push needs both credentials on)" "Deck m3 is ready on the From asking to enforcing slide") ;;
 esac
 
 printf '\nCheck by eye in the Copilot app (the script can'"'"'t see these)\n'
