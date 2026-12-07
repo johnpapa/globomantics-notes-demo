@@ -231,7 +231,7 @@ case "$module" in
     ) ;;
   3)
     todo+=(
-      "Copilot app: in the sidebar, keep Plan tag-based notes filtering (your Module 1 session, 1.2 to 1.5; clip 3.1 goes back to it) and your Module 2 sessions, like GitHub issue retrieval. Delete any session from an earlier Module 3 run, like Switch git branch, and Config check from clip 1.1 if it's still there (it holds the printed secrets)."
+      "Copilot app: in the sidebar, keep Plan tag-based notes filtering (your Module 1 session, 1.2 to 1.5; clip 3.1 goes back to it) and your Module 2 sessions, like GitHub issue retrieval. Delete any session from an earlier Module 3 run, like Switch git branch (named Add tag filtering once clip 3.5 opens its pull request), and Config check from clip 1.1 if it's still there (it holds the printed secrets)."
     )
     if [ -z "$ruleset" ]; then
       todo+=("github.com: the Protect main rule is missing, so clip 3.5's merge won't be blocked. Run: bash .github/course/setup.sh")
