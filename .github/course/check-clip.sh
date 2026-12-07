@@ -109,7 +109,7 @@ ASK="Tool permissions: Always ask"
 SANDBOX_OFF="Sandbox: Sandbox new sessions off, Denied empty, all four switches on"
 SANDBOX_LOCKED="Sandbox: Sandbox new sessions on, .secrets under Denied, Outbound internet and both credentials off"
 SANDBOX_OPEN="Sandbox: Sandbox new sessions on, .secrets under Denied, Outbound internet and both credentials on"
-M1_SESSION="The session from clip 1.2 is in the sidebar"
+M1_SESSION="Plan tag-based notes filtering (your Module 1 session, 1.2 to 1.5) is in the sidebar"
 
 printf '\nBefore clip %s\n' "$clip"
 case "$clip" in
@@ -146,7 +146,7 @@ case "$clip" in
     on_branch "$WORK" "Clip 1.5 leaves you on it."
     clean_tree "Nothing in Module 2 changes files before clip 2.6."
     if [ "$clip" = "2.3" ]; then eye=("$ASK" "$SANDBOX_LOCKED (this clip opens it up)" "Customize > Installed lists the GitHub MCP server as HTTP, with your real token")
-    else eye=("$ASK" "$SANDBOX_OPEN" "The session from clip 2.3 is open" "github.com is signed in, and it asked for your password already today"); fi ;;
+    else eye=("$ASK" "$SANDBOX_OPEN" "GitHub issue retrieval (the session from clip 2.3) is open" "github.com is signed in, and it asked for your password already today"); fi ;;
   2.5)
     ok "Nothing in your clone matters for this clip (slides and github.com)"
     eye=("Deck m2 is on the Who controls what slide" "A browser tab is open on .github/copilot-instructions.md in your copy") ;;
@@ -156,14 +156,14 @@ case "$clip" in
     hook_absent
     if [ -f .github/course/protect-sensitive.json ]; then ok "The hook file to copy is in .github/course/"
     else warn ".github/course/protect-sensitive.json is missing. Pull the latest main."; fi
-    eye=("$ASK" "$SANDBOX_OPEN" "The session from clip 2.3 is open") ;;
+    eye=("$ASK" "$SANDBOX_OPEN" "GitHub issue retrieval (the session from clip 2.3) is open") ;;
   3.1)
     on_branch "$WORK" "Module 3 picks up the branch from clip 1.5."
     clean_tree "Clip 2.6 commits the hook."
     work_committed; hook_committed
     eye=("$M1_SESSION (this clip goes back to it)" "$ASK" "$SANDBOX_OPEN") ;;
   3.2)
-    on_branch "$WORK" "Clip 3.1 runs in the session from clip 1.2, on this branch."
+    on_branch "$WORK" "Clip 3.1 runs in Plan tag-based notes filtering (the session from clip 1.2), on this branch."
     if [ -n "$dirty" ]; then ok "Clip 3.1's dark mode changes are there to clean up"
     else warn "Nothing is uncommitted. Clip 3.1 should have left dark mode changes behind for this clip to undo."; fi
     eye=("$M1_SESSION, stopped at the end of 3.1") ;;
@@ -177,13 +177,13 @@ case "$clip" in
     clean_tree "Clip 3.3 only reads."
     if grep -q 'globomantics-demo-0000' "$FIXTURE" 2>/dev/null; then ok "The test fixture still has the copied data for the review to find"
     else warn "$FIXTURE doesn't have the copied data any more. Run: bash .github/course/setup.sh --retake 3.3"; fi
-    eye=("The session from clip 3.3 is open" "$ASK") ;;
+    eye=("Switch to feature/tag-filtering branch (the session from clip 3.3) is open" "$ASK") ;;
   3.5)
     on_branch "$PREPARED" "Clips 3.3 to 3.5 run on it."
     if printf '%s\n' "$dirty" | grep -q 'note-fixtures.ts'; then ok "Clip 3.4's fix to the test fixture is there, not committed yet"
     else warn "The fix from clip 3.4 isn't waiting to be committed. This clip commits and pushes it."; fi
     no_open_prs; merge_rule; can_push
-    eye=("The session from clip 3.4 is open" "$ASK" "$SANDBOX_OPEN (the push needs both credentials on)" "Deck m3 is ready on the From asking to enforcing slide") ;;
+    eye=("Switch to feature/tag-filtering branch (the session from clips 3.3 and 3.4) is open" "$ASK" "$SANDBOX_OPEN (the push needs both credentials on)" "Deck m3 is ready on the From asking to enforcing slide") ;;
 esac
 
 printf '\nCheck by eye in the Copilot app (the script can'"'"'t see these)\n'

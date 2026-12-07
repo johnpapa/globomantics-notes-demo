@@ -211,23 +211,18 @@ case "$module" in
   1)
     todo+=(
       "Copilot app: if you got as far as Module 2: Settings > Repositories > globomantics-notes-demo > Sandbox. Turn Sandbox new sessions off and clear the Denied list."
-      "Copilot app: delete every session under globomantics-notes-demo in the sidebar (right-click it, then Delete)."
+      "Copilot app: delete every session under globomantics-notes-demo in the sidebar (right-click it, then Delete), including Plan tag-based notes filtering from an earlier run."
       "Copilot app: remove globomantics-notes-demo from the sidebar. Clip 1.1 adds it back."
-      "Copilot app: Settings > Sessions > Tool permissions: Ask every time."
       "Notes app (npm start, then http://localhost:4200): click Reset sample notes."
     ) ;;
   2)
     todo+=(
-      "Copilot app: Settings > Sessions > Tool permissions: Ask every time. (Clip 1.5 tries Assisted.)"
-      "Copilot app: Settings > Repositories > globomantics-notes-demo > Sandbox: Sandbox new sessions off, Denied list empty. (Clip 2.1 turns it on.)"
-      "Copilot app: in the sidebar, keep your Module 1 session (clip 2.2 points at it). Delete any session from an earlier Module 2 run."
+      "Copilot app: in the sidebar, keep Plan tag-based notes filtering (your Module 1 session, 1.2 to 1.5; clip 2.2 points at it). Delete any session from an earlier Module 2 run, like Run config check or GitHub issue retrieval."
       "Copilot app: Customize > Installed lists the GitHub MCP server (HTTP, with your token). Clip 2.3 uses it. Setup is SETUP.md step 5."
     ) ;;
   3)
     todo+=(
-      "Copilot app: in the sidebar, keep your Module 1 and Module 2 sessions (clip 3.1 goes back to the Module 1 one). Delete any session from an earlier Module 3 run, and the 1.1 config check session if it's still there (it holds the printed secrets)."
-      "Copilot app: leave the sandbox the way Module 2 left it: Sandbox new sessions on, .secrets under Denied, internet and credentials on."
-      "Copilot app: Settings > Sessions > Tool permissions: Ask every time."
+      "Copilot app: in the sidebar, keep Plan tag-based notes filtering (your Module 1 session, 1.2 to 1.5; clip 3.1 goes back to it) and your Module 2 sessions, like GitHub issue retrieval. Delete any session from an earlier Module 3 run, like Switch to feature/tag-filtering branch, and Config check from clip 1.1 if it's still there (it holds the printed secrets)."
     )
     if [ -z "$ruleset" ]; then
       todo+=("github.com: the Protect main rule is missing, so clip 3.5's merge won't be blocked. Run: bash .github/course/setup.sh")
@@ -241,10 +236,15 @@ todo+=("Copilot app: every new session in this course runs in your clone. When y
 printf '\nYour checklist (the script can'"'"'t do these for you):\n'
 for t in "${todo[@]}"; do printf '  [ ] %s\n' "$t"; done
 
+# Same check as setup.sh --check for the module's first clip, so there's nothing else to run.
+first="$module.1"
+check_out=$(bash .github/course/check-clip.sh "$first") || problems=$((problems + 1))
+printf '%s\n' "$check_out" | sed '/^Ready for clip/d; /thing(s) to fix above before clip/d'
+
 printf '\n'
 if [ "$problems" -eq 0 ]; then
-  echo "You're ready for Module $module."
+  echo "You're ready for Module $module. Start clip $first."
 else
-  echo "Fix the $problems thing(s) marked ! above, then run this again."
+  echo "Fix what's marked ! or WARN above, then run this again."
 fi
 [ "$problems" -eq 0 ]
