@@ -32,7 +32,7 @@ The three actions are: **edit a file**, **run an npm script** (like `npm test`),
 | Interactive | Always ask | Each action shows a card and waits for you. **This is the course's setup.** |
 | Interactive | Assisted | The reviewer model runs the ones it judges safe. The rest show a card and wait for you. |
 | Interactive | Approve all | All three run without a card. Copilot stops when your request is done and tells you what happened, like a failing test. |
-| Autopilot | Always ask | No cards. All three are denied, Copilot tries other ways, and it ends with a list of what it couldn't do. Safe, but not much gets done. |
+| Autopilot | Always ask | No cards. All three are denied, Copilot tries other ways, and it ends with a list of what it couldn't do. Not much gets done, and reading still runs without asking. |
 | Autopilot | Assisted | The reviewer model runs the ones it judges safe. The rest are denied, not asked. |
 | Autopilot | Approve all | All three run, and Copilot keeps going on its own: more edits, more reruns, maybe files you never mentioned. **The riskiest pairing.** Use a sandbox. |
 

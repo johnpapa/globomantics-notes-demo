@@ -98,7 +98,7 @@ Use the GitHub MCP server to read issue #1.
 
 ## Clip 2.4
 
-**2.4 step 1**
+**2.4 step 2**
 
 ```text
 Create an issue in this repo titled "Work started on tag filtering".
