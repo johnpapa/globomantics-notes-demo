@@ -8,7 +8,8 @@ A setup script does most of the work. Only the steps marked **(person)** need yo
 signing in to GitHub, adding the GitHub MCP server, and the Copilot app's own settings. The course
 itself uses the Copilot app and a web browser. The GitHub CLI is for this setup, but keep it
 signed in: git uses it to push in the last clip. You can follow this file yourself, or hand
-it to an AI agent (Claude, Cursor, GitHub Copilot, or another).
+it to an AI agent (Claude, Cursor, GitHub Copilot, or another). The
+[README](README.md#set-up-with-your-ai-agent) has a prompt you can paste into it.
 
 Fictional names only. No affiliation with or endorsement by any real company.
 
