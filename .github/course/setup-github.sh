@@ -3,14 +3,14 @@
 # runs it, and so can the optional "Set up course" workflow (Actions tab).
 #
 # It's safe to run more than once. It:
-#   - makes sure feature/tag-filtering is one commit on top of your main, with the
+#   - makes sure teammate/tag-filtering is one commit on top of your main, with the
 #     course's change. A copy made from a template doesn't share history with main,
 #     and GitHub can't open a pull request between unrelated branches.
 #   - creates the course issue (once), reopens it if it was closed, and assigns it to
 #     you, so it shows under Issues > Assigned to me in the Copilot app
 #   - turns on Issues and Actions, and adds the Protect main branch rule if it's missing
 # With --start-over it first closes open pull requests, deletes every branch except
-# main and feature/tag-filtering, and moves feature/tag-filtering back to its
+# main and teammate/tag-filtering, and moves teammate/tag-filtering back to its
 # prepared commit. main is never changed.
 #
 # Needs git and the GitHub CLI (gh) with a token that can write to the repo.
@@ -48,20 +48,20 @@ prepared_commit() {
   git log --reverse --format='%H%x09%s' "$1" | awk -F '\t' -v t="$ISSUE_TITLE" '$2 == t { print $1; exit }'
 }
 
-# Make feature/tag-filtering one commit on top of origin/main, with the same change as
+# Make teammate/tag-filtering one commit on top of origin/main, with the same change as
 # the course's own branch, unless it already sits on top of the current main.
 course_branch() {
   git fetch --quiet --prune origin || { warn "git fetch failed"; return 1; }
-  if git rev-parse --verify --quiet origin/feature/tag-filtering >/dev/null \
-    && git merge-base --is-ancestor origin/main origin/feature/tag-filtering 2>/dev/null; then
-    ok "feature/tag-filtering is on top of main"
+  if git rev-parse --verify --quiet origin/teammate/tag-filtering >/dev/null \
+    && git merge-base --is-ancestor origin/main origin/teammate/tag-filtering 2>/dev/null; then
+    ok "teammate/tag-filtering is on top of main"
     return 0
   fi
   template=$(gh api "repos/$repo" --jq '.template_repository.full_name // empty' 2>/dev/null)
   [ -n "$template" ] || template="johnpapa/globomantics-notes-demo"
   if ! git fetch --quiet "https://github.com/$template.git" \
-    "+refs/heads/feature/tag-filtering:refs/course/template-feature" 2>/dev/null; then
-    warn "Couldn't read feature/tag-filtering from $template, so it can't be rebuilt."
+    "+refs/heads/teammate/tag-filtering:refs/course/template-feature" 2>/dev/null; then
+    warn "Couldn't read teammate/tag-filtering from $template, so it can't be rebuilt."
     return 1
   fi
   src=$(prepared_commit refs/course/template-feature)
@@ -74,10 +74,10 @@ course_branch() {
     && commit=$(git log -1 --format=%B "$src" | GIT_AUTHOR_NAME="Course setup" \
       GIT_AUTHOR_EMAIL="course-setup@users.noreply.github.com" GIT_COMMITTER_NAME="Course setup" \
       GIT_COMMITTER_EMAIL="course-setup@users.noreply.github.com" git commit-tree "$tree" -p origin/main) \
-    && git push --quiet --force origin "$commit:refs/heads/feature/tag-filtering"; then
-    ok "Put feature/tag-filtering on top of main, so the last clip can open a pull request"
+    && git push --quiet --force origin "$commit:refs/heads/teammate/tag-filtering"; then
+    ok "Put teammate/tag-filtering on top of main, so the last clip can open a pull request"
   else
-    warn "Couldn't put feature/tag-filtering on top of main."
+    warn "Couldn't put teammate/tag-filtering on top of main."
   fi
   rm -f "$index"
   git update-ref -d refs/course/template-feature 2>/dev/null
@@ -95,7 +95,7 @@ if $START_OVER; then
   done
   for b in $(gh api "repos/$repo/branches?per_page=100" --jq '.[].name'); do
     case "$b" in
-      main|feature/tag-filtering) ;;
+      main|teammate/tag-filtering) ;;
       *) if gh api -X DELETE "repos/$repo/git/refs/heads/$b" >/dev/null 2>&1; then
            ok "Deleted branch $b"
          else
@@ -104,16 +104,16 @@ if $START_OVER; then
     esac
   done
   git fetch --quiet --prune origin
-  if git rev-parse --verify --quiet origin/feature/tag-filtering >/dev/null; then
-    clean_tip=$(prepared_commit origin/feature/tag-filtering)
+  if git rev-parse --verify --quiet origin/teammate/tag-filtering >/dev/null; then
+    clean_tip=$(prepared_commit origin/teammate/tag-filtering)
     if [ -z "$clean_tip" ]; then
-      warn "Couldn't find the '$ISSUE_TITLE' commit on feature/tag-filtering."
-    elif [ "$(git rev-parse origin/feature/tag-filtering)" = "$clean_tip" ]; then
-      ok "feature/tag-filtering is already at its prepared commit"
-    elif git push --quiet --force origin "$clean_tip:refs/heads/feature/tag-filtering"; then
-      ok "Moved feature/tag-filtering back to its prepared commit"
+      warn "Couldn't find the '$ISSUE_TITLE' commit on teammate/tag-filtering."
+    elif [ "$(git rev-parse origin/teammate/tag-filtering)" = "$clean_tip" ]; then
+      ok "teammate/tag-filtering is already at its prepared commit"
+    elif git push --quiet --force origin "$clean_tip:refs/heads/teammate/tag-filtering"; then
+      ok "Moved teammate/tag-filtering back to its prepared commit"
     else
-      warn "Couldn't move feature/tag-filtering back to its prepared commit."
+      warn "Couldn't move teammate/tag-filtering back to its prepared commit."
     fi
   fi
 fi
@@ -122,11 +122,11 @@ printf '\nPrepared branch\n'
 course_branch
 # On your computer, move your local copy of the branch to match GitHub, unless you're on it.
 # A local copy already on top of main may hold your own commits, so it's left alone.
-if [ -z "${GITHUB_ACTIONS:-}" ] && [ "$(git branch --show-current)" != "feature/tag-filtering" ] \
-  && git rev-parse --verify --quiet refs/heads/feature/tag-filtering >/dev/null \
-  && ! git merge-base --is-ancestor origin/main refs/heads/feature/tag-filtering 2>/dev/null; then
-  git branch --quiet -f --track feature/tag-filtering origin/feature/tag-filtering \
-    && ok "Moved your local feature/tag-filtering to match"
+if [ -z "${GITHUB_ACTIONS:-}" ] && [ "$(git branch --show-current)" != "teammate/tag-filtering" ] \
+  && git rev-parse --verify --quiet refs/heads/teammate/tag-filtering >/dev/null \
+  && ! git merge-base --is-ancestor origin/main refs/heads/teammate/tag-filtering 2>/dev/null; then
+  git branch --quiet -f --track teammate/tag-filtering origin/teammate/tag-filtering \
+    && ok "Moved your local teammate/tag-filtering to match"
 fi
 
 printf '\nIssues, Actions and the course issue\n'

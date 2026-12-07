@@ -2,13 +2,13 @@ name: Set up course
 
 # Optional. SETUP.md has you run .github/course/setup.sh on your computer, which does
 # all of this and more. This workflow does the GitHub side from the Actions tab (Set up
-# course > Run workflow): it puts feature/tag-filtering on top of your main, and creates
+# course > Run workflow): it puts teammate/tag-filtering on top of your main, and creates
 # the course issue (once) and assigns it to you. The run's summary shows your issue
 # number. It can't add the branch rule; setup.sh does that.
 #
 # Tick "Start over" to go back to the clean course start on GitHub first: it closes
-# open pull requests, deletes every branch except main and feature/tag-filtering, and
-# moves feature/tag-filtering back to its prepared commit. main is never changed.
+# open pull requests, deletes every branch except main and teammate/tag-filtering, and
+# moves teammate/tag-filtering back to its prepared commit. main is never changed.
 # The details are in .github/course/setup-github.sh.
 
 on:

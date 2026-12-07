@@ -25,8 +25,8 @@ case "$module" in
   *) echo "Which module? Use 1, 2 or 3, like: bash .github/course/setup.sh --module 2"; exit 1 ;;
 esac
 
-WORK=tag-filtering               # the branch clip 1.5 makes
-PREPARED=feature/tag-filtering   # the branch that came with the repo (clips 3.3 to 3.5)
+WORK=my/tag-filtering               # the branch clip 1.5 makes
+PREPARED=teammate/tag-filtering   # the branch that came with the repo (clips 3.3 to 3.5)
 HOOK=.github/hooks/protect-sensitive.json
 ISSUE_TITLE="Add tag-based filtering to the notes list"
 
@@ -53,7 +53,7 @@ cp .github/course/fake-secrets.sh "$secrets_writer" 2>/dev/null || stop "Missing
 printf '\nGetting %s ready for Module %s\n' "$repo" "$module"
 
 has_branch() { git rev-parse --verify --quiet "refs/heads/$1" >/dev/null; }
-# The commit on tag-filtering that added the repo hook (clip 2.6), if there is one.
+# The commit on my/tag-filtering that added the repo hook (clip 2.6), if there is one.
 hook_commit() { git log --reverse --format=%H --diff-filter=A "origin/main..$WORK" -- "$HOOK" 2>/dev/null | head -n 1; }
 
 # ---- 1. Work out what would be thrown away, and ask once --------------------------

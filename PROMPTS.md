@@ -53,7 +53,7 @@ Implement the plan.
 **1.5 step 1**
 
 ```text
-Commit this on a new branch called tag-filtering and push it.
+Commit this on a new branch called my/tag-filtering and push it.
 ```
 
 **1.5 step 2**: click **E** on the card first, then paste this into its text box
@@ -158,7 +158,7 @@ Discard every change and untracked file that isn't committed, then show me git s
 **3.3 step 1**
 
 ```text
-Switch to the feature/tag-filtering branch.
+Switch to the teammate/tag-filtering branch.
 ```
 
 **3.3 step 2**

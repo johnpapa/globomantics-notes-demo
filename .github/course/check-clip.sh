@@ -23,8 +23,8 @@ look() { printf '  [ ]   %s\n' "$1"; }
 top=$(git rev-parse --show-toplevel 2>/dev/null) && cd "$top" \
   || { echo "  FAIL  Run this from inside your clone of globomantics-notes-demo."; exit 1; }
 
-WORK=tag-filtering               # the branch clip 1.5 commits on
-PREPARED=feature/tag-filtering   # the branch that came with the repo (clips 3.3 to 3.5)
+WORK=my/tag-filtering               # the branch clip 1.5 commits on
+PREPARED=teammate/tag-filtering   # the branch that came with the repo (clips 3.3 to 3.5)
 HOOK=.github/hooks/protect-sensitive.json
 FIXTURE=src/app/notes/testing/note-fixtures.ts
 

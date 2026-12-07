@@ -9,7 +9,7 @@
 # as --module 1 (start the course over). Both ask you to type yes before they throw
 # work away; add --yes to skip that question.
 # Add --retake 3.3 to go back to the start of clip 3.3 only. It undoes clips 3.3 to
-# 3.5 and keeps the tag-filtering branch from clips 1.5 and 2.6, so you don't have
+# 3.5 and keeps the my/tag-filtering branch from clips 1.5 and 2.6, so you don't have
 # to redo Modules 1 and 2. It asks you to type yes first, too.
 # Add --check and a clip number, like --check 3.3, to check that your clone is
 # where that clip expects it to be. It only looks; it changes nothing.
@@ -127,10 +127,10 @@ if $RETAKE; then
   step "Back to the start of clip 3.3 (--retake 3.3)"
   echo "  This undoes clips 3.3 to 3.5 and keeps everything before them:"
   echo "    - On GitHub ($repo): closes open pull requests, deletes every branch"
-  echo "      except main and feature/tag-filtering, and moves feature/tag-filtering"
+  echo "      except main and teammate/tag-filtering, and moves teammate/tag-filtering"
   echo "      back to its prepared commit. main is never changed."
   echo "    - In this clone: discards all uncommitted changes and untracked files,"
-  echo "      and resets feature/tag-filtering to match GitHub. Your tag-filtering"
+  echo "      and resets teammate/tag-filtering to match GitHub. Your my/tag-filtering"
   echo "      branch (clips 1.5 and 2.6) is kept, and you end up on it."
   if $ASSUME_YES; then
     answer=yes
@@ -151,18 +151,18 @@ if $RETAKE; then
   git reset --quiet --hard && git clean -fdq \
     && ok "Discarded uncommitted changes and untracked files" \
     || warn "Couldn't discard local changes"
-  if git rev-parse --verify --quiet refs/heads/tag-filtering >/dev/null; then
-    git switch --quiet tag-filtering && ok "On tag-filtering, where clip 3.2 ended (kept as it was)" \
-      || warn "Couldn't switch to tag-filtering"
+  if git rev-parse --verify --quiet refs/heads/my/tag-filtering >/dev/null; then
+    git switch --quiet my/tag-filtering && ok "On my/tag-filtering, where clip 3.2 ended (kept as it was)" \
+      || warn "Couldn't switch to my/tag-filtering"
   else
-    git switch --quiet main && warn "There's no tag-filtering branch (clips 1.5 and 2.6 make it), so you're on main. Clip 3.3 still works from here." \
+    git switch --quiet main && warn "There's no my/tag-filtering branch (clips 1.5 and 2.6 make it), so you're on main. Clip 3.3 still works from here." \
       || warn "Couldn't switch to main"
   fi
-  if [ "$(git branch --show-current)" != "feature/tag-filtering" ] \
-    && git branch --quiet -f --track feature/tag-filtering origin/feature/tag-filtering; then
-    ok "Local feature/tag-filtering matches GitHub"
+  if [ "$(git branch --show-current)" != "teammate/tag-filtering" ] \
+    && git branch --quiet -f --track teammate/tag-filtering origin/teammate/tag-filtering; then
+    ok "Local teammate/tag-filtering matches GitHub"
   else
-    warn "Couldn't reset local feature/tag-filtering"
+    warn "Couldn't reset local teammate/tag-filtering"
   fi
   if [ -f .secrets/.env ] && [ -f .secrets/customers.csv ]; then ok "Fake secrets are still in .secrets/"; else warn ".secrets/ is missing. Run: bash .github/course/setup.sh"; fi
 
@@ -196,22 +196,22 @@ if git rev-parse --verify --quiet origin/main >/dev/null; then
 else
   warn "Branch main is missing. Create your copy again from the template (SETUP.md step 2)."
 fi
-if git rev-parse --verify --quiet origin/feature/tag-filtering >/dev/null \
-  && git merge-base --is-ancestor origin/main origin/feature/tag-filtering 2>/dev/null; then
-  ok "feature/tag-filtering is on top of main, ready for the last clips"
-  # Make the local feature/tag-filtering match GitHub, unless it already sits on top of
+if git rev-parse --verify --quiet origin/teammate/tag-filtering >/dev/null \
+  && git merge-base --is-ancestor origin/main origin/teammate/tag-filtering 2>/dev/null; then
+  ok "teammate/tag-filtering is on top of main, ready for the last clips"
+  # Make the local teammate/tag-filtering match GitHub, unless it already sits on top of
   # main (then it may hold your own Module 3 commits).
-  if ! git merge-base --is-ancestor origin/main refs/heads/feature/tag-filtering 2>/dev/null; then
-    [ "$(git branch --show-current)" = "feature/tag-filtering" ] && [ -z "$(git status --porcelain)" ] \
+  if ! git merge-base --is-ancestor origin/main refs/heads/teammate/tag-filtering 2>/dev/null; then
+    [ "$(git branch --show-current)" = "teammate/tag-filtering" ] && [ -z "$(git status --porcelain)" ] \
       && git switch --quiet main
-    if [ "$(git branch --show-current)" = "feature/tag-filtering" ]; then
-      warn "Your local feature/tag-filtering doesn't match GitHub. Commit or discard your changes, then run this again."
+    if [ "$(git branch --show-current)" = "teammate/tag-filtering" ]; then
+      warn "Your local teammate/tag-filtering doesn't match GitHub. Commit or discard your changes, then run this again."
     else
-      git branch --quiet -f --track feature/tag-filtering origin/feature/tag-filtering
+      git branch --quiet -f --track teammate/tag-filtering origin/teammate/tag-filtering
     fi
   fi
 else
-  warn "feature/tag-filtering isn't on top of your main. See the warnings above."
+  warn "teammate/tag-filtering isn't on top of your main. See the warnings above."
 fi
 
 step "Your clone"

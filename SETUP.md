@@ -121,7 +121,7 @@ github.com with that same account.
 
 ## 2. Create your copy and clone it (person or agent)
 
-The course needs both branches, `main` and `feature/tag-filtering`, so the copy includes
+The course needs both branches, `main` and `teammate/tag-filtering`, so the copy includes
 all branches. It's **public** because free GitHub accounts can only add the course's
 branch rule to public repos. All the data in it is fake. The course keeps its clone in
 `~/_git`. If `~/_git/globomantics-notes-demo` already exists (for example, a clone you used
@@ -161,7 +161,7 @@ to run again; it only adds what's missing. It:
   your copy (the last clip pushes). If git has no name and email for commits, it sets
   them for this clone from your GitHub account (clips 1.5 and 3.5 commit).
 - turns on Issues and Actions in your copy, if they're off
-- puts `feature/tag-filtering` on top of your `main`. A copy made from a template doesn't
+- puts `teammate/tag-filtering` on top of your `main`. A copy made from a template doesn't
   share history between its branches, and GitHub can't open a pull request between
   unrelated branches. The last clip opens that pull request.
 - creates the course issue, "Add tag-based filtering to the notes list," and assigns it to
@@ -268,7 +268,7 @@ what you see matches the videos.
 ## Final checklist
 
 - [ ] `gh auth status` says you're signed in to github.com (step 1).
-- [ ] Your copy is public and has `main` and `feature/tag-filtering` (step 2).
+- [ ] Your copy is public and has `main` and `teammate/tag-filtering` (step 2).
 - [ ] The setup script finished with every line `OK`, and
       you know your issue number (step 3).
 - [ ] The app runs at http://localhost:4200 (step 4).
@@ -288,7 +288,7 @@ what you see matches the videos.
   internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
   internet and credentials back on. The sandbox stays on for the rest of the course. 2.6 copies
   `.github/course/protect-sensitive.json` into `.github/hooks/` and commits it on your
-  `tag-filtering` branch, so the rule ships with the repo.
+  `my/tag-filtering` branch, so the rule ships with the repo.
 - **Adding your copy in clip 1.1:** click **+** next to **Sessions**, choose **Add local
   folder or repository**, and pick your clone's folder (on Windows,
   `C:\Users\<you>\_git\globomantics-notes-demo`). After your first prompt in it, the
@@ -319,12 +319,12 @@ what you see matches the videos.
   Don't let Copilot run outside the sandbox.
 - **Redoing a module:** use `setup.sh --module` with that module's number (see "Redo a
   module" below). `--module 1` starts the whole course over and deletes the
-  `tag-filtering` branch you commit in clip 1.5, so only use it to start over.
+  `my/tag-filtering` branch you commit in clip 1.5, so only use it to start over.
 - **Not sure you're in the right place for a clip?** Run
   `bash .github/course/setup.sh --check 2.6` with the clip's number. It checks your
   branch and files against what that clip expects, and lists the app settings to check
   by eye. It only looks; it changes nothing.
-- **The prepared branch is already there:** clip 3.3 switches to `feature/tag-filtering`.
+- **The prepared branch is already there:** clip 3.3 switches to `teammate/tag-filtering`.
   Step 3 put it on top of your `main` and made a local copy, so there's nothing to build.
 - **Copilot varies from run to run:** its wording, the number of approval cards, and
   whether it edits files with a script or its own edit tool can differ from the video.
@@ -361,9 +361,9 @@ work from the modules before it:
 
 | Command | What it keeps | What it undoes |
 |---|---|---|
-| `--module 1` | Nothing. It starts the whole course over. | Every pull request and extra branch, your `tag-filtering` branch, all uncommitted changes. It writes the fake secrets again. |
-| `--module 2` | Your `tag-filtering` branch from clip 1.5 | The repo hook commit from clip 2.6, uncommitted changes, any pull request or extra branch |
-| `--module 3` | Your `tag-filtering` branch from clips 1.5 and 2.6 | Commits after clip 2.6, uncommitted changes, the pull request and pushes from clip 3.5 |
+| `--module 1` | Nothing. It starts the whole course over. | Every pull request and extra branch, your `my/tag-filtering` branch, all uncommitted changes. It writes the fake secrets again. |
+| `--module 2` | Your `my/tag-filtering` branch from clip 1.5 | The repo hook commit from clip 2.6, uncommitted changes, any pull request or extra branch |
+| `--module 3` | Your `my/tag-filtering` branch from clips 1.5 and 2.6 | Commits after clip 2.6, uncommitted changes, the pull request and pushes from clip 3.5 |
 
 It only lists what it changed. Before it throws away any work, it shows you exactly what
 and asks you to type `yes`. It ends with **Your checklist**: the few steps in the
@@ -380,7 +380,7 @@ bash .github/course/setup.sh --retake 3.3
 ```
 
 It also asks you to type `yes`. It closes the pull request from clip 3.5, moves
-`feature/tag-filtering` back to its prepared commit, and discards uncommitted changes. It
-keeps your `tag-filtering` branch from clips 1.5 and 2.6 and leaves you on it, where clip
+`teammate/tag-filtering` back to its prepared commit, and discards uncommitted changes. It
+keeps your `my/tag-filtering` branch from clips 1.5 and 2.6 and leaves you on it, where clip
 3.2 ended. It doesn't reinstall packages, so the app can keep running. In the Copilot app,
 delete the session you started in clip 3.3, leave the sandbox on, and start clip 3.3 again.
