@@ -262,7 +262,7 @@ export class App {
   });
 
   protected createNote(): void {
-    const note = this.notesService.create({ title: '', body: '' });
+    const note = this.notesService.create({ title: '', body: '', tags: [] });
     this.selectedId.set(note.id);
   }
 
