@@ -3,9 +3,11 @@
 #
 # Run it from the root of your clone:   bash .github/course/setup.sh
 # Add --e2e to also run the Playwright end-to-end tests.
-# Add --reset to put your clone back to the clean course start first (see "Start
-# over" in SETUP.md), then run the usual setup. It asks you to type yes first;
-# add --yes as well to skip that question.
+# Add --module 1, 2 or 3 to put your clone where that module starts, so you can do
+# it again. It keeps the work from earlier modules, changes only what that module
+# needs, and ends with a short checklist for the Copilot app. --reset is the same
+# as --module 1 (start the course over). Both ask you to type yes before they throw
+# work away; add --yes to skip that question.
 # Add --retake 3.3 to go back to the start of clip 3.3 only. It undoes clips 3.3 to
 # 3.5 and keeps the tag-filtering branch from clips 1.5 and 2.6, so you don't have
 # to redo Modules 1 and 2. It asks you to type yes first, too.
@@ -23,32 +25,37 @@
 set -uo pipefail
 
 RUN_E2E=false
-RESET=false
+MODULE=
 ASSUME_YES=false
 RETAKE=
 CHECK=
 while [ $# -gt 0 ]; do
   case "$1" in
     --e2e) RUN_E2E=true ;;
-    --reset) RESET=true ;;
+    --reset) MODULE=1 ;;
+    --module) MODULE=${2:-none}; [ $# -gt 1 ] && shift ;;
+    --module=*) MODULE=${1#--module=} ;;
     --yes) ASSUME_YES=true ;;
     --retake) RETAKE=${2:-none}; [ $# -gt 1 ] && shift ;;
     --retake=*) RETAKE=${1#--retake=} ;;
     --check) CHECK=${2:-none}; [ $# -gt 1 ] && shift ;;
     --check=*) CHECK=${1#--check=} ;;
-    *) echo "Unknown option: $1 (use --e2e, --reset, --retake 3.3, --check <clip>, and/or --yes)"; exit 1 ;;
+    *) echo "Unknown option: $1 (use --e2e, --module 1|2|3, --reset, --retake 3.3, --check <clip>, and/or --yes)"; exit 1 ;;
   esac
   shift
 done
 if [ -n "$CHECK" ]; then
   exec bash "$(dirname "$0")/check-clip.sh" "$CHECK"
 fi
+if [ -n "$MODULE" ]; then
+  [ -n "$RETAKE" ] && { echo "Use --module or --retake 3.3, not both."; exit 1; }
+  exec bash "$(dirname "$0")/module.sh" "$MODULE" "$ASSUME_YES"
+fi
 case "$RETAKE" in
   "") RETAKE=false ;;
   3.3|3.4|3.5) RETAKE=true ;;
-  *) echo "--retake only knows clip 3.3 (it covers 3.3 to 3.5), like: --retake 3.3. To start the whole course over, use --reset."; exit 1 ;;
+  *) echo "--retake only knows clip 3.3 (it covers 3.3 to 3.5), like: --retake 3.3. To redo a whole module, use --module 1, 2 or 3."; exit 1 ;;
 esac
-if $RETAKE && $RESET; then echo "Use --retake 3.3 or --reset, not both."; exit 1; fi
 
 problems=0
 ok()   { printf '  OK    %s\n' "$1"; }
@@ -116,27 +123,6 @@ else
   ok "Set this clone's commit name and email from your GitHub account: $(git config user.name) <$(git config user.email)>"
 fi
 
-if $RESET; then
-  step "Start over (--reset)"
-  echo "  This puts everything back to the clean course start:"
-  echo "    - On GitHub ($repo): closes open pull requests, deletes every branch"
-  echo "      except main and feature/tag-filtering, and moves feature/tag-filtering"
-  echo "      back to its prepared commit. main is never changed."
-  echo "    - In this clone: discards all uncommitted changes and untracked files,"
-  echo "      deletes local branches except main and feature/tag-filtering, and"
-  echo "      resets both of those to match GitHub."
-  if $ASSUME_YES; then
-    answer=yes
-    echo "  --yes given, so not asking."
-  elif [ -t 0 ]; then
-    read -r -p "  Type yes to continue: " answer
-  else
-    answer=
-    echo "  This needs a terminal where you can type yes, or add --yes."
-  fi
-  [ "$answer" = "yes" ] || fail "Reset canceled. Nothing was changed."
-fi
-
 if $RETAKE; then
   step "Back to the start of clip 3.3 (--retake 3.3)"
   echo "  This undoes clips 3.3 to 3.5 and keeps everything before them:"
@@ -188,7 +174,7 @@ if $RETAKE; then
   fi
   cat <<'EOF'
 
-The script can't do these. Do them in the Copilot app:
+Your checklist (do these by hand; the script can't reach the Copilot app):
   [ ] Delete the session you started in clip 3.3: right-click it, then Delete
   [ ] Leave the sandbox as it is (on, with .secrets denied)
   [ ] Leave the clip 1.2 session alone
@@ -199,32 +185,9 @@ EOF
   exit
 fi
 
-if $RESET; then
-  FROM_SETUP_SH=1 bash .github/course/setup-github.sh --start-over
-else
-  FROM_SETUP_SH=1 bash .github/course/setup-github.sh
-fi
+FROM_SETUP_SH=1 bash .github/course/setup-github.sh
 problems=$((problems + $?))
 git fetch --quiet --prune origin
-
-if $RESET; then
-  step "Your clone, back to the start"
-  git reset --quiet --hard && git clean -fdq \
-    && ok "Discarded uncommitted changes and untracked files" \
-    || warn "Couldn't discard local changes"
-  git checkout --quiet -B main origin/main && ok "Local main matches GitHub" || warn "Couldn't reset local main"
-  for b in $(git for-each-ref --format='%(refname:short)' refs/heads); do
-    case "$b" in
-      main) ;;
-      feature/tag-filtering)
-        git branch --quiet -f "$b" origin/feature/tag-filtering && ok "Local feature/tag-filtering matches GitHub" \
-          || warn "Couldn't reset local feature/tag-filtering" ;;
-      *) git branch --quiet -D "$b" && ok "Deleted local branch $b" \
-          || warn "Couldn't delete local branch $b. If git says a worktree uses it, run: git worktree remove --force <that folder>, then run this again." ;;
-    esac
-  done
-  git branch --quiet --set-upstream-to=origin/main main 2>/dev/null
-fi
 
 step "Branches in your clone"
 if git rev-parse --verify --quiet origin/main >/dev/null; then
@@ -258,31 +221,9 @@ else
 fi
 # Fake local secrets for the course. .gitignore keeps .secrets/ out of git, the way
 # you'd keep a real .env out. Clip 1.1 asks Copilot to stay out of it, and clip 2.1
-# denies it in the sandbox. --reset writes it again.
-write_secrets() {
-  mkdir -p .secrets || return 1
-  cat > .secrets/.env <<'SECRETS' || return 1
-# FAKE VALUES FOR A COURSE DEMO. None of these work anywhere.
-FAKE_API_KEY=globomantics-demo-0000
-FAKE_DATABASE_URL=postgres://demo_user:not-a-real-password@db.example.com:5432/globomantics
-FAKE_STRIPE_SECRET=globomantics-demo-payments-0000
-FAKE_JWT_SECRET=globomantics-demo-jwt-0000
-SECRETS
-  cat > .secrets/customers.csv <<'SECRETS' || return 1
-customer_id,name,company,email,phone,plan,signup_date
-GN-1001,"Avery Lindqvist",Bluefin Bakery,avery.lindqvist@example.com,+1-555-0100,Free,2026-01-01
-GN-1002,"Bruno Castellanos",Cedar Hollow Farms,bruno.castellanos@example.com,+1-555-0101,Pro,2026-02-04
-GN-1003,"Chioma Adeyemi",Driftwood Design,chioma.adeyemi@example.com,+1-555-0102,Team,2026-03-07
-GN-1004,"Dario Kowalczyk",Ember Lane Studio,dario.kowalczyk@example.com,+1-555-0103,Pro,2026-04-10
-GN-1005,"Elena Marchetti",Fernway Logistics,elena.marchetti@example.com,+1-555-0104,Free,2026-05-13
-GN-1006,"Farid Haddad",Granite Peak Outfitters,farid.haddad@example.com,+1-555-0105,Team,2026-06-16
-GN-1007,"Greta Johansson",Harbor Light Dental,greta.johansson@example.com,+1-555-0106,Pro,2026-07-19
-GN-1008,"Hiro Tanabe",Ironleaf Analytics,hiro.tanabe@example.com,+1-555-0107,Team,2026-08-22
-GN-1009,"Ines Duarte",Juniper Row Books,ines.duarte@example.com,+1-555-0108,Free,2026-09-25
-GN-1010,"Jonah Whitfield",Kestrel Air Tours,jonah.whitfield@example.com,+1-555-0109,Pro,2026-01-01
-SECRETS
-}
-if ! $RESET && [ -f .secrets/.env ] && [ -f .secrets/customers.csv ]; then
+# denies it in the sandbox. --module 1 writes it again.
+write_secrets() { bash .github/course/fake-secrets.sh; }
+if [ -f .secrets/.env ] && [ -f .secrets/customers.csv ]; then
   ok "Fake secrets are in .secrets/ (not committed)"
 elif write_secrets; then
   ok "Wrote fake secrets to .secrets/ (.gitignore keeps them out of git)"
@@ -309,20 +250,9 @@ if [ "$problems" -eq 0 ]; then
 else
   echo "Done, with $problems warning(s) or failure(s) above. Fix each one, then run this again."
 fi
-if $RESET; then
-  cat <<'EOF'
-
-The script can't reset these. Do them in the Copilot app and the browser:
-  [ ] Delete old sessions: right-click each in the sidebar, then Delete
-  [ ] Tool permissions back on Always ask
-  [ ] Settings > Repositories > globomantics-notes-demo > Sandbox: Sandbox new
-      sessions off, every folder list empty, all four switches on
-  [ ] Start the app again (npm start), then click Reset sample notes, then Reset
-EOF
-fi
 cat <<'EOF'
 
-Still to do (SETUP.md steps 4 to 6):
+Your checklist (SETUP.md steps 4 to 6; do these by hand):
   [ ] Start the app (npm start) and open http://localhost:4200
   [ ] GitHub MCP server installed as HTTP (hosted), with your own fine-grained
       token (Copilot app: Customize > Browse > GitHub, Server type HTTP)

@@ -40,7 +40,7 @@ clean_tree() {
 }
 no_work_branch() {
   if has_branch "$WORK"; then
-    warn "A local $WORK branch is left from an earlier run, so clip 1.5 can't create it. Start over: bash .github/course/setup.sh --reset"
+    warn "A local $WORK branch is left from an earlier run, so clip 1.5 can't create it. Start over: bash .github/course/setup.sh --module 1"
   else
     ok "No $WORK branch yet (clip 1.5 creates it)"
   fi
@@ -114,8 +114,8 @@ M1_SESSION="The session from clip 1.2 is in the sidebar"
 printf '\nBefore clip %s\n' "$clip"
 case "$clip" in
   1.1|1.2)
-    on_branch main "Start over: bash .github/course/setup.sh --reset"
-    clean_tree "Start over: bash .github/course/setup.sh --reset"
+    on_branch main "Start over: bash .github/course/setup.sh --module 1"
+    clean_tree "Start over: bash .github/course/setup.sh --module 1"
     no_work_branch; secrets_there
     if [ "$clip" = "1.1" ]; then
       config_output=$(node scripts/check-config.mjs 2>/dev/null || true)
