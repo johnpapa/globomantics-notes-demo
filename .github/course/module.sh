@@ -28,7 +28,8 @@ problems=0
 done_lines=()
 todo=()
 did()     { done_lines+=("$1"); }
-problem() { printf '  !  %s\n' "$1"; problems=$((problems + 1)); }
+problem_lines=()
+problem() { problem_lines+=("$1"); problems=$((problems + 1)); }
 stop()    { printf '\n  !  %s\n' "$1"; exit 1; }
 
 top=$(git rev-parse --show-toplevel 2>/dev/null) && cd "$top" \
@@ -49,7 +50,7 @@ hook_commit() { git log --reverse --format=%H --diff-filter=A "origin/main..$WOR
 # ---- 1. Work out what would be thrown away, and ask once --------------------------
 lose=()
 dirty=$(git status --porcelain)
-[ -n "$dirty" ] && lose+=("$(printf '%s' "$dirty" | wc -l | tr -d ' ') uncommitted or new file(s) in your clone")
+[ -n "$dirty" ] && lose+=("$(printf '%s\n' "$dirty" | grep -c .) uncommitted or new file(s) in your clone")
 open_prs=$(gh api "repos/$repo/pulls?state=open&per_page=100" --jq '.[] | "#\(.number) \(.title)"')
 [ -n "$open_prs" ] && while IFS= read -r pr; do lose+=("Pull request $pr gets closed"); done <<< "$open_prs"
 extra_remote=$(gh api "repos/$repo/branches?per_page=100" --jq '.[].name' | grep -vx -e main -e "$PREPARED")
@@ -126,7 +127,7 @@ else
     || { gh api -X POST "repos/$repo/issues/$issue/assignees" -f "assignees[]=$me" >/dev/null 2>&1 && did "Assigned the course issue #$issue to you"; }
   others=$(gh api "repos/$repo/issues?state=open&per_page=100" --jq ".[] | select(.pull_request == null) | select(.number != $issue) | \"#\(.number) \(.title)\"")
   [ -n "$others" ] && while IFS= read -r i; do
-    todo+=("On github.com, delete issue $i (left from an earlier run; only #$issue should be open). Open it, then Delete issue at the bottom of the right sidebar.")
+    todo+=("github.com: delete issue $i (left from an earlier run; only #$issue should be open). Open it, then Delete issue at the bottom of the right sidebar.")
   done <<< "$others"
 fi
 
@@ -191,7 +192,7 @@ fi
 
 # Packages, only if they're missing or out of date.
 if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
-  npm ci --silent >/dev/null 2>&1 && did "Installed packages (npm ci)" || problem "npm ci failed. Run it yourself to see why."
+  npm ci --silent >/dev/null 2>&1 && did "Installed packages (npm ci), because they were out of date. If npm start is running, restart it" || problem "npm ci failed. Run it yourself to see why."
 fi
 
 # ---- 4. Report --------------------------------------------------------------------
@@ -201,6 +202,7 @@ if [ ${#done_lines[@]} -eq 0 ] && [ "$problems" -eq 0 ]; then
 else
   for l in "${done_lines[@]}"; do printf '  ✓  %s\n' "$l"; done
 fi
+for l in "${problem_lines[@]}"; do printf '  !  %s\n' "$l"; done
 
 ruleset=$(gh api "repos/$repo/rulesets" --jq '.[] | select(.name == "Protect main") | .id' 2>/dev/null | head -n 1)
 bypass=$([ -n "$ruleset" ] && gh api "repos/$repo/rulesets/$ruleset" --jq '.bypass_actors | length' 2>/dev/null)
@@ -208,33 +210,33 @@ bypass=$([ -n "$ruleset" ] && gh api "repos/$repo/rulesets/$ruleset" --jq '.bypa
 case "$module" in
   1)
     todo+=(
-      "If you got as far as Module 2: Settings > Repositories > globomantics-notes-demo > Sandbox. Turn Sandbox new sessions off and clear the Denied list."
-      "Delete every session under globomantics-notes-demo in the sidebar (right-click it, then Delete)."
-      "Remove globomantics-notes-demo from the sidebar. Clip 1.1 adds it back."
-      "Settings > Sessions > Tool permissions: Ask every time."
-      "In the notes app (npm start, then http://localhost:4200), click Reset sample notes."
+      "Copilot app: if you got as far as Module 2: Settings > Repositories > globomantics-notes-demo > Sandbox. Turn Sandbox new sessions off and clear the Denied list."
+      "Copilot app: delete every session under globomantics-notes-demo in the sidebar (right-click it, then Delete)."
+      "Copilot app: remove globomantics-notes-demo from the sidebar. Clip 1.1 adds it back."
+      "Copilot app: Settings > Sessions > Tool permissions: Ask every time."
+      "Notes app (npm start, then http://localhost:4200): click Reset sample notes."
     ) ;;
   2)
     todo+=(
-      "Settings > Sessions > Tool permissions: Ask every time. (Clip 1.5 tries Assisted.)"
-      "Settings > Repositories > globomantics-notes-demo > Sandbox: Sandbox new sessions off, Denied list empty. (Clip 2.1 turns it on.)"
-      "In the sidebar, keep your Module 1 session (clip 2.2 points at it). Delete any session from an earlier Module 2 run."
-      "Customize > Installed lists the GitHub MCP server (HTTP, with your token). Clip 2.3 uses it. Setup is SETUP.md step 5."
+      "Copilot app: Settings > Sessions > Tool permissions: Ask every time. (Clip 1.5 tries Assisted.)"
+      "Copilot app: Settings > Repositories > globomantics-notes-demo > Sandbox: Sandbox new sessions off, Denied list empty. (Clip 2.1 turns it on.)"
+      "Copilot app: in the sidebar, keep your Module 1 session (clip 2.2 points at it). Delete any session from an earlier Module 2 run."
+      "Copilot app: Customize > Installed lists the GitHub MCP server (HTTP, with your token). Clip 2.3 uses it. Setup is SETUP.md step 5."
     ) ;;
   3)
     todo+=(
-      "In the sidebar, keep your Module 1 session (clip 3.1 goes back to it). Delete any session from an earlier Module 3 run."
-      "Leave the sandbox the way Module 2 left it: Sandbox new sessions on, .secrets under Denied, internet and credentials on."
-      "Settings > Sessions > Tool permissions: Ask every time."
+      "Copilot app: in the sidebar, keep your Module 1 session (clip 3.1 goes back to it). Delete any session from an earlier Module 3 run."
+      "Copilot app: leave the sandbox the way Module 2 left it: Sandbox new sessions on, .secrets under Denied, internet and credentials on."
+      "Copilot app: Settings > Sessions > Tool permissions: Ask every time."
     )
     if [ -z "$ruleset" ]; then
-      todo+=("The Protect main rule is missing, so clip 3.5's merge won't be blocked. Run: bash .github/course/setup.sh")
+      todo+=("github.com: the Protect main rule is missing, so clip 3.5's merge won't be blocked. Run: bash .github/course/setup.sh")
     elif [ "${bypass:-0}" != 0 ]; then
-      todo+=("Before clip 3.5, on github.com: Settings > Rules > Rulesets > Protect main. Remove everyone under Bypass list, or the merge isn't blocked.")
+      todo+=("github.com, before clip 3.5: Settings > Rules > Rulesets > Protect main. Remove everyone under Bypass list, or the merge isn't blocked.")
     fi ;;
 esac
 
-printf '\nYour checklist (do these by hand; the script can'"'"'t reach the Copilot app):\n'
+printf '\nYour checklist (the script can'"'"'t do these for you):\n'
 for t in "${todo[@]}"; do printf '  [ ] %s\n' "$t"; done
 
 printf '\n'
