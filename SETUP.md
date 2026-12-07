@@ -92,8 +92,10 @@ If a person asked you to run this setup:
 - In step 4, start `npm start` in the background, check that http://localhost:4200
   loads, and stop it again. Tell the person to run `npm start` in a terminal in their
   clone when they start the course.
-- Don't run `setup.sh --reset` unless the person asks you to start over. It asks them to
-  type `yes`; when they've asked, run `bash .github/course/setup.sh --reset --yes` instead.
+- Don't run `setup.sh --module 1`, `2` or `3` unless the person asks you to redo a
+  module. It can throw work away, so it asks them to type `yes`; when they've asked, add
+  `--yes`. Pass on its "Your checklist" lines to the person: they're steps in the
+  Copilot app that only a person can do.
 - Don't open, read, or copy anything in `.secrets/`. setup.sh writes fake values there,
   but the course treats them as real secrets.
 - Don't change any files in the repo, and don't start work on the tag filtering issue. The
@@ -139,8 +141,10 @@ anything, rename that repo on github.com (**Settings**, **General**, **Repositor
 and run these again. If it created your copy but then printed an error from git, or `cd
 globomantics-notes-demo` says there's no such folder, GitHub was still making your copy.
 Don't run `gh repo create` again. Wait a few seconds, then run
-`cd ~/_git && rm -rf globomantics-notes-demo && gh repo clone globomantics-notes-demo && cd globomantics-notes-demo`. The Copilot app doesn't know about your clone yet; clip 1.1 adds
-it.
+`cd ~/_git && rm -rf globomantics-notes-demo && gh repo clone globomantics-notes-demo && cd globomantics-notes-demo`.
+
+Your clone is the `~/_git/globomantics-notes-demo` folder. You'll add it to the Copilot
+app later, in clip 1.1, along with the video.
 
 ## 3. Run the setup script
 
@@ -238,10 +242,13 @@ that can only touch your copy of the repo. (Clips 2.3 and 2.4 explain why.)
 
 ## 6. Set the Copilot app's starting state (person)
 
-1. **Don't add your clone to the app yet.** Clip 1.1 adds it on camera, so you add it
-   along with the video. If the app already lists a **globomantics-notes-demo** (for
-   example, a clone you added to read this file), remove it from the app's sidebar, so
-   the one you add in clip 1.1 is your copy.
+1. **Wait to add your clone to the Copilot app.** Your clone is the
+   `~/_git/globomantics-notes-demo` folder from step 2. Clip 1.1 starts by adding that
+   folder to the Copilot app as a repository (**+** next to **Sessions** > **Add local
+   folder or repository**), so you do that step along with the video. If the app
+   already lists **globomantics-notes-demo** and you haven't watched clip 1.1 yet, remove
+   it from the app's sidebar, so you start where the video starts. If you're past clip
+   1.1 and running setup again, leave it there.
 2. **Tool permissions:** Click the gear at the bottom left (**Settings**), then
    **Sessions** > **Tool permissions**, and pick **Ask every time**. The mode menu calls
    the same setting **Always ask**. Clip 1.1 picks the mode on camera.
@@ -310,9 +317,9 @@ what you see matches the videos.
 - **Clips 3.3 to 3.5 run in the sandbox:** if a command prints `Operation not permitted`
   for `.secrets`, that's the sandbox keeping even git and the tests out of that folder.
   Don't let Copilot run outside the sandbox.
-- **Don't start over mid-course:** `setup.sh --reset` deletes the `tag-filtering` branch
-  you commit in clip 1.5, and Module 3 builds on it. Save it for the end. To redo only
-  clips 3.3 to 3.5, use `--retake 3.3` instead (see "Start over" below).
+- **Redoing a module:** use `setup.sh --module` with that module's number (see "Redo a
+  module" below). `--module 1` starts the whole course over and deletes the
+  `tag-filtering` branch you commit in clip 1.5, so only use it to start over.
 - **Not sure you're in the right place for a clip?** Run
   `bash .github/course/setup.sh --check 2.6` with the clip's number. It checks your
   branch and files against what that clip expects, and lists the app settings to check
@@ -337,31 +344,32 @@ push` in clip 1.5: don't run that one (pick **E**, as the video does).
 - **GitHub may ask for your password** before showing the token page in clip 2.4. That's
   normal, and it isn't in the video.
 - **The last pull request stays blocked:** clip 3.5 opens a pull request that needs
-  someone else's approval, so you can't merge it. That's the point. Run the reset below
-  when you're done.
+  someone else's approval, so you can't merge it. That's the point. To go through the
+  course again, run `--module 1` (below).
 
-## Start over
+## Redo a module
 
-To go back to the clean course start at any point, stop the app first (Ctrl+C in the
-window running `npm start`). Then run this from the root of your clone:
+Want to do a module again? Run this from the root of your clone, with the module's
+number:
 
 ```bash
-bash .github/course/setup.sh --reset
+bash .github/course/setup.sh --module 2
 ```
 
-It asks you to type `yes` first, because it discards work:
+It puts your clone and your copy on GitHub back where that module starts, and keeps the
+work from the modules before it:
 
-- **On GitHub:** it closes open pull requests and deletes every branch except `main` and
-  `feature/tag-filtering`. It moves `feature/tag-filtering` back to its prepared commit.
-  It never changes `main`.
-- **In your clone:** it discards uncommitted changes and untracked files, and deletes
-  local branches except `main` and `feature/tag-filtering`. It resets both of those to
-  match GitHub.
+| Command | What it keeps | What it undoes |
+|---|---|---|
+| `--module 1` | Nothing. It starts the whole course over. | Every pull request and extra branch, your `tag-filtering` branch, all uncommitted changes. It writes the fake secrets again. |
+| `--module 2` | Your `tag-filtering` branch from clip 1.5 | The repo hook commit from clip 2.6, uncommitted changes, any pull request or extra branch |
+| `--module 3` | Your `tag-filtering` branch from clips 1.5 and 2.6 | Commits after clip 2.6, uncommitted changes, the pull request and pushes from clip 3.5 |
 
-Then it runs the usual setup checks. It prints three things it can't reset: delete old
-sessions in the Copilot app, set Tool permissions (step 6) and the sandbox back (remove
-`.secrets` from the **Denied** list, which clip 2.1 added, and turn **Sandbox new sessions** off), and start the app again with `npm start` and click **Reset sample
-notes**.
+It only lists what it changed. Before it throws away any work, it shows you exactly what
+and asks you to type `yes`. It ends with **Your checklist**: the few steps in the
+Copilot app (and on github.com) that only you can do for that module, like setting Tool
+permissions back or deleting sessions from your earlier run. `--reset` does the same as
+`--module 1`. The app can keep running while it works.
 
 ### Redo only clips 3.3 to 3.5
 
