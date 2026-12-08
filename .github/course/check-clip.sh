@@ -149,7 +149,7 @@ case "$clip" in
     else eye=("$ASK" "$SANDBOX_OPEN" "The issue session from clip 2.3 is open" "github.com is signed in, and it asked for your password already today"); fi ;;
   2.5)
     ok "Nothing in your clone matters for this clip (slides and github.com)"
-    eye=("Deck m2 is on the Who controls what slide" "A browser tab is open on .github/copilot-instructions.md in your copy") ;;
+    eye=("Deck m2 is on the Who controls what slide") ;;
   2.6)
     on_branch "$WORK" "Clip 1.5 leaves you on it."
     clean_tree "This clip commits the hook, so start with nothing else waiting."
