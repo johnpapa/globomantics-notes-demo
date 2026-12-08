@@ -108,13 +108,16 @@ git fetch --quiet --prune origin
 
 prepared=$(git log --reverse --format='%H%x09%s' "origin/$PREPARED" 2>/dev/null | awk -F '\t' -v t="$ISSUE_TITLE" '$2 == t { print $1; exit }')
 if [ -z "$prepared" ] || ! git merge-base --is-ancestor origin/main "$prepared" 2>/dev/null; then
-  # Missing, or not on top of main: let the full GitHub setup rebuild it.
-  if FROM_SETUP_SH=1 bash .github/course/setup-github.sh >/dev/null 2>&1; then
+  # Missing, or not on top of main: let the full GitHub setup rebuild it. Its exit code
+  # also counts unrelated warnings (like a non-empty bypass list), so check the branch itself.
+  FROM_SETUP_SH=1 bash .github/course/setup-github.sh >/dev/null 2>&1
+  git fetch --quiet --prune origin
+  prepared=$(git log --reverse --format='%H%x09%s' "origin/$PREPARED" 2>/dev/null | awk -F '\t' -v t="$ISSUE_TITLE" '$2 == t { print $1; exit }')
+  if [ -n "$prepared" ] && git merge-base --is-ancestor origin/main "$prepared" 2>/dev/null; then
     did "Rebuilt $PREPARED on GitHub on top of main (clips 3.3 to 3.5 use it)"
   else
     problem "Couldn't fix $PREPARED on GitHub. Run: bash .github/course/setup.sh"
   fi
-  git fetch --quiet --prune origin
 elif [ "$(git rev-parse "origin/$PREPARED")" != "$prepared" ]; then
   git push --quiet --force origin "$prepared:refs/heads/$PREPARED" \
     && did "Moved $PREPARED on GitHub back to its prepared commit (clip 3.5 had pushed to it)" \
