@@ -60,7 +60,7 @@ case "$start" in
   1.1)
     did "Nothing to undo in your clone"
     todo+=("Copilot app: remove globomantics-notes-demo from the sidebar (right-click it, Remove repository). Step 3 adds it back on camera."
-           "Redo only take B (steps 3 to 6).") ;;
+           "Redo from step 3 (steps 3 to 6).") ;;
   1.2)
     lose=""
     [ -n "$(git status --porcelain)" ] && lose="uncommitted changes"
