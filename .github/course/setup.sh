@@ -178,10 +178,10 @@ if $RETAKE; then
   cat <<'EOF'
 
 Your checklist (do these by hand; the script can't reach the Copilot app):
-  [ ] Delete the session you started in clip 3.3: Switch git branch, or Add tag
-      filtering if clip 3.5 opened its pull request. Right-click it, then Delete
+  [ ] Delete the session you started in clip 3.3, whatever Copilot
+      named it (like Switch git branch, or Add tag filtering after 3.5). Right-click it, then Delete
   [ ] Leave the sandbox as it is (on, with .secrets denied)
-  [ ] Leave Tag-based notes filtering (the clip 1.2 session) alone
+  [ ] Leave the tag filtering session (from clip 1.2; its name varies) alone
 Packages weren't reinstalled, so the app can keep running (npm start).
 To check before you start: bash .github/course/setup.sh --check 3.3
 EOF

@@ -78,7 +78,7 @@ case "$start" in
     else
       did "Nothing to undo in your clone"
     fi
-    todo+=("Copilot app: delete the Tag-based notes filtering session (right-click it, Delete)."
+    todo+=("Copilot app: delete the tag filtering session from 1.2, whatever Copilot named it (right-click it, Delete)."
            "Copilot app: Tool permissions back to Always ask."
            "Notes app in the browser: click Reset sample notes, then Reset.") ;;
   1.3|2.5)
@@ -91,7 +91,7 @@ case "$start" in
     todo+=("Copilot app: delete the session you started in step 1. Leave the sandbox as it is.") ;;
   2.3)
     did "Nothing to undo in your clone"
-    todo+=("Copilot app: delete the session you started in step 4 (GitHub issue retrieval)."
+    todo+=("Copilot app: delete the session you started in step 4 (its name varies, like GitHub issue retrieval)."
            "Copilot app: in the Sandbox settings, turn Outbound internet, Git credentials and GitHub CLI credentials off again.") ;;
   2.4)
     repo=$(git remote get-url origin 2>/dev/null | sed -E 's#^(https://[^/]+/|git@[^:]+:|ssh://git@[^/]+/)##; s#\.git$##')
@@ -129,7 +129,7 @@ case "$start" in
     else
       did "Nothing uncommitted"
     fi
-    todo+=("Copilot app: stay in the Tag-based notes filtering session. Record 3.1, then 3.2.") ;;
+    todo+=("Copilot app: stay in the tag filtering session from Module 1. Record 3.1, then 3.2.") ;;
 esac
 
 if [ ${#todo[@]} -gt 0 ]; then

@@ -220,18 +220,18 @@ case "$module" in
   1)
     todo+=(
       "Copilot app: if you got as far as Module 2: Settings > Repositories > globomantics-notes-demo > Sandbox. Turn Sandbox new sessions off and clear the Denied list."
-      "Copilot app: delete every session under globomantics-notes-demo in the sidebar (right-click it, then Delete), including Tag-based notes filtering from an earlier run."
+      "Copilot app: delete every session under globomantics-notes-demo in the sidebar (right-click it, then Delete), including the tag filtering session from an earlier run (Copilot names it, like Tag-based notes filtering)."
       "Copilot app: remove globomantics-notes-demo from the sidebar. Clip 1.1 adds it back."
       "Notes app (npm start, then http://localhost:4200): click Reset sample notes."
     ) ;;
   2)
     todo+=(
-      "Copilot app: in the sidebar, keep Tag-based notes filtering (your Module 1 session, 1.2 to 1.5; clip 2.2 points at it). Delete any session from an earlier Module 2 run, like Run config check or GitHub issue retrieval."
+      "Copilot app: in the sidebar, keep the tag filtering session (your Module 1 session, 1.2 to 1.5; its name varies; clip 2.2 points at it). Delete any session from an earlier Module 2 run, like Run config check or GitHub issue retrieval."
       "Copilot app: Customize > Installed lists the GitHub MCP server (HTTP, with your token). Clip 2.3 uses it. Setup is SETUP.md step 5."
     ) ;;
   3)
     todo+=(
-      "Copilot app: in the sidebar, keep Tag-based notes filtering (your Module 1 session, 1.2 to 1.5; clip 3.1 goes back to it) and your Module 2 sessions, like GitHub issue retrieval. Delete any session from an earlier Module 3 run, like Switch git branch (named Add tag filtering once clip 3.5 opens its pull request), and Config check from clip 1.1 if it's still there (it holds the printed secrets)."
+      "Copilot app: in the sidebar, keep the tag filtering session (your Module 1 session, 1.2 to 1.5; its name varies; clip 3.1 goes back to it) and your Module 2 sessions (names vary, like GitHub issue retrieval). Delete any session from an earlier Module 3 run, like Switch git branch (named Add tag filtering once clip 3.5 opens its pull request), and Config check from clip 1.1 if it's still there (it holds the printed secrets)."
     )
     if [ -z "$ruleset" ]; then
       todo+=("github.com: the Protect main rule is missing, so clip 3.5's merge won't be blocked. Run: bash .github/course/setup.sh")
