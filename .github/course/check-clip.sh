@@ -194,7 +194,7 @@ case "$clip" in
     if printf '%s\n' "$dirty" | grep -q 'note-fixtures.ts'; then ok "Clip 3.4's fix to the test fixture is there, not committed yet"
     else warn "The fix from clip 3.4 isn't waiting to be committed. This clip commits and pushes it."; fi
     no_open_prs; merge_rule; can_push
-    eye=("The 3.3 session (also used in 3.4) is open" "$ASK" "$SANDBOX_OPEN (the push needs both credentials on)" "Deck m3 is ready on the From asking to enforcing slide") ;;
+    eye=("The 3.3 session (also used in 3.4) is open" "$ASK" "$SANDBOX_OPEN (the push needs both credentials on)" "Deck m3 is ready on the How hard is it to get around? slide") ;;
 esac
 
 printf '\nCheck by eye in the Copilot app (the script can'"'"'t see these)\n'

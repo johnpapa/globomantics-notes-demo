@@ -288,7 +288,7 @@ what you see matches the videos.
   Assisted and goes back to Always ask. 2.1 denies `.secrets`, turns off the
   internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
   internet and credentials back on. The sandbox stays on for the rest of the course, and
-  every Module 3 clip starts a new session, so they're all sandboxed. 2.6 copies
+  Module 3 only uses sessions started after it, so they're all sandboxed. 2.6 copies
   `.github/course/protect-sensitive.json` into `.github/hooks/` and commits it on your
   `my/tag-filtering` branch, so the rule ships with the repo.
 - **Adding your copy in clip 1.1:** click **+** next to **Sessions**, choose **Add local
