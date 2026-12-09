@@ -112,6 +112,12 @@ Create an issue in this repo titled "Work started on tag filtering".
 Copy .github/course/protect-sensitive.json to .github/hooks/protect-sensitive.json, show me what it says, and commit it.
 ```
 
+**2.6 step 1, only if the reply doesn't print the file**
+
+```text
+Show me the contents of .github/hooks/protect-sensitive.json in a code block.
+```
+
 **2.6 step 2**. In a new session, send this first.
 
 ```text
