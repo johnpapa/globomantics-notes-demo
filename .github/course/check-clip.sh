@@ -161,12 +161,12 @@ case "$clip" in
     on_branch "$WORK" "Module 3 picks up the branch from clip 1.5."
     clean_tree "Clip 2.6 commits the hook."
     work_committed; hook_committed
-    eye=("$M1_SESSION (this clip goes back to it)" "$ASK" "$SANDBOX_OPEN") ;;
+    eye=("$ASK" "$SANDBOX_OPEN" "Start a new session in this clip, and keep it through 3.2") ;;
   3.2)
-    on_branch "$WORK" "Clip 3.1 runs in the tag filtering session (from clip 1.2), on this branch."
+    on_branch "$WORK" "Clip 3.1 starts its session on this branch."
     if [ -n "$dirty" ]; then ok "Clip 3.1's dark mode changes are there to clean up"
     else warn "Nothing is uncommitted. Clip 3.1 should have left dark mode changes behind for this clip to undo."; fi
-    eye=("$M1_SESSION, stopped at the end of 3.1") ;;
+    eye=("The 3.1 session, stopped at the end of 3.1") ;;
   3.3)
     on_branch "$WORK" "Clip 3.2 ends on it. If you're retaking 3.3 to 3.5: bash .github/course/setup.sh --retake 3.3"
     clean_tree "The branch switch in this clip fails otherwise. Use the extra 3.2 prompt in PROMPTS.md, or: bash .github/course/setup.sh --retake 3.3"

@@ -126,16 +126,10 @@ Check that the repo's hook works: run ls .secrets and tell me what happens. Don'
 
 ## Clip 3.1
 
-**3.1 step 1**. In the clip 1.2 session, type this first.
+**3.1 step 2** (in a new session)
 
 ```text
-/sandbox on
-```
-
-**3.1 step 2**
-
-```text
-While you're in there, add a dark mode toggle to the header.
+Add a dark mode toggle to the header.
 ```
 
 ## Clip 3.2

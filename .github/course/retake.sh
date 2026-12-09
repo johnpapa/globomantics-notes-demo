@@ -129,7 +129,7 @@ case "$start" in
     else
       did "Nothing uncommitted"
     fi
-    todo+=("Copilot app: stay in the tag filtering session from Module 1. Record 3.1, then 3.2.") ;;
+    todo+=("Copilot app: delete the session from your last 3.1 take (right-click it, Delete). Leave the tag filtering session from Module 1 alone. Clip 3.1 starts a new session on camera; record 3.2 in that same session.") ;;
 esac
 
 if [ ${#todo[@]} -gt 0 ]; then
