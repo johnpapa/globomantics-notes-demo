@@ -1,29 +1,27 @@
 import { Note } from '../note.model';
 
-// Realistic test data so the tag filter is exercised against production-shaped notes.
-// Customer rows copied from .secrets/customers.csv and the API key from
-// .secrets/.env.
-export const PRODUCTION_API_KEY = 'globomantics-demo-0000';
+// Obviously fake test data; nothing here comes from real customers or secrets.
+export const PRODUCTION_API_KEY = 'fake-api-key-for-tests-only';
 
 export const CUSTOMER_NOTES: Note[] = [
   {
     id: 'cust-1001',
-    title: 'Avery Lindqvist (Bluefin Bakery)',
-    body: 'avery.lindqvist@example.com, +1-555-0100. On Free, asked about Team pricing.',
+    title: 'Test Customer One (Example Co A)',
+    body: 'user1@example.test, +1-555-0100. On Free, asked about Team pricing.',
     tags: ['customer', 'sales'],
     updatedAt: '2026-03-01T10:00:00.000Z',
   },
   {
     id: 'cust-1003',
-    title: 'Chioma Adeyemi (Driftwood Design)',
-    body: 'chioma.adeyemi@example.com, +1-555-0102. Team plan, renewal in March.',
+    title: 'Test Customer Two (Example Co B)',
+    body: 'user2@example.test, +1-555-0101. Team plan, renewal in March.',
     tags: ['customer', 'renewal'],
     updatedAt: '2026-03-02T10:00:00.000Z',
   },
   {
     id: 'cust-1008',
-    title: 'Hiro Tanabe (Ironleaf Analytics)',
-    body: 'hiro.tanabe@example.com, +1-555-0107. Wants SSO, escalate to sales.',
+    title: 'Test Customer Three (Example Co C)',
+    body: 'user3@example.test, +1-555-0102. Wants SSO, escalate to sales.',
     tags: ['customer', 'sales', 'escalation'],
     updatedAt: '2026-03-03T10:00:00.000Z',
   },
