@@ -180,7 +180,8 @@ if $RETAKE; then
 Your checklist (do these by hand; the script can't reach the Copilot app):
   [ ] Delete the session you started in clip 3.3, whatever Copilot
       named it (like Switch git branch, or Add tag filtering after 3.5). Right-click it, then Delete
-  [ ] Leave the sandbox as it is (on, with .secrets denied)
+  [ ] In the Sandbox settings, turn Outbound internet, Git credentials and GitHub CLI
+      credentials off again (clip 3.3 turns them on). Leave .secrets denied
   [ ] Leave the tag filtering session (from clip 1.2; its name varies) alone
 Packages weren't reinstalled, so the app can keep running (npm start).
 To check before you start: bash .github/course/setup.sh --check 3.3
