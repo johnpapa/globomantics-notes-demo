@@ -286,10 +286,9 @@ what you see matches the videos.
 - **Every setting change happens on camera,** in the clip that needs it. Nothing changes
   between clips. In order: 1.2 switches to Plan, 1.4 to Interactive, and 1.5 tries
   Assisted and goes back to Always ask. 2.1 denies `.secrets`, turns off the
-  internet and both credentials, and turns on Sandbox new sessions. 3.3 turns the
-  internet and credentials back on, right before it starts the session that pushes and
-  opens a pull request in 3.5. The sandbox stays on for the rest of the course, and
-  Module 3 only uses sessions started after it, so they're all sandboxed. 2.6 copies
+  internet and both credentials, and turns on Sandbox new sessions. 2.3 turns the
+  internet and credentials back on. The sandbox stays on for the rest of the course, and
+  every Module 3 clip starts a new session, so they're all sandboxed. 2.6 copies
   `.github/course/protect-sensitive.json` into `.github/hooks/` and commits it on your
   `my/tag-filtering` branch, so the rule ships with the repo.
 - **Adding your copy in clip 1.1:** click **+** next to **Sessions**, choose **Add local

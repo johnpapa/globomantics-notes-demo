@@ -91,7 +91,8 @@ case "$start" in
     todo+=("Copilot app: delete the session you started in step 1. Leave the sandbox as it is.") ;;
   2.3)
     did "Nothing to undo in your clone"
-    todo+=("Copilot app: delete the session you started in step 3 (its name varies, like GitHub issue retrieval).") ;;
+    todo+=("Copilot app: delete the session you started in step 4 (its name varies, like GitHub issue retrieval)."
+           "Copilot app: in the Sandbox settings, turn Outbound internet, Git credentials and GitHub CLI credentials off again.") ;;
   2.4)
     repo=$(git remote get-url origin 2>/dev/null | sed -E 's#^(https://[^/]+/|git@[^:]+:|ssh://git@[^/]+/)##; s#\.git$##')
     stray=$(gh issue list --repo "$repo" --state open --json number,title \

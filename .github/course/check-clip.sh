@@ -156,8 +156,8 @@ case "$clip" in
   2.3|2.4)
     on_branch "$WORK" "Clip 1.5 leaves you on it."
     clean_tree "Nothing in Module 2 changes files before clip 2.6."
-    if [ "$clip" = "2.3" ]; then eye=("$ASK" "$SANDBOX_LOCKED" "Customize > Installed lists the GitHub MCP server as HTTP, with your real token")
-    else eye=("$ASK" "$SANDBOX_LOCKED" "The issue session from clip 2.3 is open" "github.com is signed in, and it asked for your password already today"); fi ;;
+    if [ "$clip" = "2.3" ]; then eye=("$ASK" "$SANDBOX_LOCKED (this clip opens it up)" "Customize > Installed lists the GitHub MCP server as HTTP, with your real token")
+    else eye=("$ASK" "$SANDBOX_OPEN" "The issue session from clip 2.3 is open" "github.com is signed in, and it asked for your password already today"); fi ;;
   2.5)
     ok "Nothing in your clone matters for this clip (slides and github.com)"
     eye=("Deck m2 is on the Who controls what slide") ;;
@@ -167,12 +167,12 @@ case "$clip" in
     hook_absent
     if [ -f .github/course/protect-sensitive.json ]; then ok "The hook file to copy is in .github/course/"
     else warn ".github/course/protect-sensitive.json is missing. Pull the latest main."; fi
-    eye=("$ASK" "$SANDBOX_LOCKED" "The issue session from clip 2.3 is open") ;;
+    eye=("$ASK" "$SANDBOX_OPEN" "The issue session from clip 2.3 is open") ;;
   3.1)
     on_branch "$WORK" "Module 3 picks up the branch from clip 1.5."
     clean_tree "Clip 2.6 commits the hook."
     work_committed; hook_committed
-    eye=("$ASK" "$SANDBOX_LOCKED" "Start a new session in this clip, and keep it through 3.2") ;;
+    eye=("$ASK" "$SANDBOX_OPEN" "Start a new session in this clip, and keep it through 3.2") ;;
   3.2)
     on_branch "$WORK" "Clip 3.1 starts its session on this branch."
     if [ -n "$dirty" ]; then ok "Clip 3.1's dark mode changes are there to clean up"
@@ -182,7 +182,7 @@ case "$clip" in
     on_branch "$WORK" "Clip 3.2 ends on it. If you're retaking 3.3 to 3.5: bash .github/course/setup.sh --retake 3.3"
     clean_tree "The branch switch in this clip fails otherwise. Use the extra 3.2 prompt in PROMPTS.md, or: bash .github/course/setup.sh --retake 3.3"
     prepared_ready; no_open_prs
-    eye=("$ASK" "$SANDBOX_LOCKED (this clip opens it up, before the session starts)" "Start a new session in this clip, and keep it through 3.5") ;;
+    eye=("$ASK" "$SANDBOX_OPEN" "Start a new session in this clip, and keep it through 3.5") ;;
   3.4)
     on_branch "$PREPARED" "Clip 3.3 switches to it."
     clean_tree "Clip 3.3 only reads."
@@ -194,7 +194,7 @@ case "$clip" in
     if printf '%s\n' "$dirty" | grep -q 'note-fixtures.ts'; then ok "Clip 3.4's fix to the test fixture is there, not committed yet"
     else warn "The fix from clip 3.4 isn't waiting to be committed. This clip commits and pushes it."; fi
     no_open_prs; merge_rule; can_push
-    eye=("The 3.3 session (also used in 3.4) is open" "$ASK" "$SANDBOX_OPEN (the push needs both credentials on)" "Deck m3 is ready on the How hard is it to get around? slide") ;;
+    eye=("The 3.3 session (also used in 3.4) is open" "$ASK" "$SANDBOX_OPEN (the push needs both credentials on)" "Deck m3 is ready on the From asking to enforcing slide") ;;
 esac
 
 printf '\nCheck by eye in the Copilot app (the script can'"'"'t see these)\n'
