@@ -70,9 +70,12 @@ if [ "$module" = 1 ]; then
   done
 elif has_branch "$WORK"; then
   h=$(hook_commit)
-  if [ "$module" = 2 ] && [ -n "$h" ]; then
-    n=$(git rev-list --count "$h^..$WORK")
-    lose+=("$n commit(s) on $WORK from clip 2.6 on get removed (2.6 adds the hook again)")
+  work_first=$(git rev-list --reverse "origin/main..$WORK" | head -n 1)
+  for b in $(git for-each-ref --format='%(refname:short)' refs/heads); do
+    case "$b" in main|"$PREPARED"|"$WORK") ;; *) lose+=("Local branch $b gets deleted (the course doesn't use it)") ;; esac
+  done
+  if [ "$module" = 2 ] && [ -n "$work_first" ] && [ "$(git rev-list --count "$work_first..$WORK")" -gt 0 ]; then
+    while IFS= read -r c; do lose+=("Commit on $WORK after clip 1.5's gets removed: $c"); done < <(git log --format='%h %s' "$work_first..$WORK")
   elif [ "$module" = 3 ] && [ -n "$h" ]; then
     n=$(git rev-list --count "$h..$WORK")
     [ "$n" -gt 0 ] && lose+=("$n commit(s) on $WORK made after clip 2.6 get removed")
@@ -180,9 +183,28 @@ case "$module" in
       if [ "$(git rev-list --count "origin/main..$WORK")" = 0 ]; then
         problem "$WORK has no commits. Clip 1.5 commits the tag filtering work. Redo it, then run this again."
       fi
+      for b in $(git for-each-ref --format='%(refname:short)' refs/heads); do
+        case "$b" in
+          main|"$PREPARED"|"$WORK") ;;
+          *) git branch --quiet -D "$b" && did "Deleted local branch $b (the course doesn't use it)" \
+               || problem "Couldn't delete local branch $b. If a worktree uses it, close that session in the app, then run this again." ;;
+        esac
+      done
+      # Keep the scripts and docs on $WORK current: replay its commits on the latest main.
+      if ! git merge-base --is-ancestor origin/main "$WORK"; then
+        if git rebase --quiet origin/main >/dev/null 2>&1; then
+          did "Moved your $WORK commits on top of the latest main, so the course scripts on it are current"
+        else
+          git rebase --abort >/dev/null 2>&1
+          problem "Couldn't move $WORK on top of the latest main. Tell whoever helps you with the course."
+        fi
+      fi
+      work_first=$(git rev-list --reverse "origin/main..$WORK" | head -n 1)
       h=$(hook_commit)
-      if [ "$module" = 2 ] && [ -n "$h" ]; then
-        git reset --quiet --hard "$h^" && did "Removed clip 2.6's hook commit (and anything after it), so 2.6 can add it on camera"
+      if [ "$module" = 2 ] && [ -n "$work_first" ] && [ "$(git rev-list --count "$work_first..$WORK")" -gt 0 ]; then
+        git reset --quiet --hard "$work_first" && did "Kept only clip 1.5's commit on $WORK (removed later ones; 2.6 adds the hook on camera)"
+      elif [ "$module" = 3 ] && [ -n "$h" ] && [ "$(git rev-list --count "$work_first..$h^")" -gt 0 ]; then
+        problem "$WORK has commits between clip 1.5's and clip 2.6's that the course doesn't make. Run: bash .github/course/setup.sh --module 2, then redo clip 2.6."
       elif [ "$module" = 3 ] && [ -z "$h" ]; then
         problem "$WORK doesn't have the repo hook from clip 2.6. Do clip 2.6 first."
       elif [ "$module" = 3 ] && [ "$(git rev-list --count "$h..$WORK")" -gt 0 ]; then

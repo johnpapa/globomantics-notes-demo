@@ -58,10 +58,21 @@ hook_absent() {
   else ok "No repo hook yet (clip 2.6 adds it)"; fi
 }
 work_committed() {
-  if has_branch "$WORK" && [ "$(git rev-list --count "main..$WORK" 2>/dev/null || echo 0)" -ge 1 ]; then
-    ok "$WORK has the tag filtering commit from clip 1.5"
+  # Clip 1.5 makes one commit on $WORK, and clip 2.6 adds one more (the hook).
+  # Anything else (say, from a stray prompt in an old session) shows here.
+  if ! has_branch "$WORK" || [ "$(git rev-list --count "origin/main..$WORK" 2>/dev/null || echo 0)" -lt 1 ]; then
+    warn "$WORK doesn't have the commit from clip 1.5. Clips 1.2 to 1.5 make it."; return
+  fi
+  first=$(git rev-list --reverse "origin/main..$WORK" | head -n 1)
+  hook=$(git log --reverse --format=%H --diff-filter=A "origin/main..$WORK" -- "$HOOK" | head -n 1)
+  extra=$(git log --format='%H %h %s' "$first..$WORK" | grep -v "^${hook:-none} " | cut -d' ' -f2- || true)
+  if [ -z "$extra" ]; then
+    ok "$WORK has the tag filtering commit from clip 1.5 ($(git log -1 --format=%s "$first"))"
   else
-    warn "$WORK doesn't have the commit from clip 1.5. Clips 1.2 to 1.5 make it."
+    warn "$WORK has commits after clip 1.5's that the course doesn't make: $(printf '%s' "$extra" | paste -sd ';' -). Run: bash .github/course/setup.sh --module 2 (it removes them; redo clip 2.6 after if you've recorded it)"
+  fi
+  if ! git merge-base --is-ancestor origin/main "$WORK" 2>/dev/null; then
+    warn "$WORK is behind main, so its course scripts are older. Run: bash .github/course/setup.sh --module ${clip%%.*}"
   fi
 }
 prepared_ready() {
