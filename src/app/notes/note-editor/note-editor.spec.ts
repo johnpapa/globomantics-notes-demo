@@ -6,6 +6,7 @@ const NOTE: Note = {
   id: 'a',
   title: 'First',
   body: 'Alpha',
+  tags: ['work', 'ideas'],
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
@@ -31,6 +32,9 @@ describe('NoteEditor', () => {
 
     expect(element.querySelector<HTMLInputElement>('input')!.value).toBe('First');
     expect(element.querySelector<HTMLTextAreaElement>('textarea')!.value).toBe('Alpha');
+    expect(element.querySelector<HTMLInputElement>('input[name="tags"]')!.value).toBe(
+      'work, ideas',
+    );
   });
 
   it('emits the edited draft on save', async () => {
@@ -44,7 +48,7 @@ describe('NoteEditor', () => {
     title.dispatchEvent(new Event('input'));
     element.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
 
-    expect(saved).toEqual([{ title: 'Renamed', body: 'Alpha' }]);
+    expect(saved).toEqual([{ title: 'Renamed', body: 'Alpha', tags: ['work', ' ideas'] }]);
   });
 
   it('disables save and shows a message when the title is blank', async () => {

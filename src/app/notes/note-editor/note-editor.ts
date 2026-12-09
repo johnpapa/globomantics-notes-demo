@@ -95,6 +95,15 @@ import { Note, NoteDraft } from '../note.model';
         @if (showBodyError()) {
           <p class="error" id="body-error">Body is required.</p>
         }
+        <label>
+          Tags
+          <input
+            name="tags"
+            placeholder="work, ideas"
+            [value]="tags()"
+            (input)="tags.set(inputValue($event))"
+          />
+        </label>
         <div class="actions">
           <button type="submit" [disabled]="!canSave()">Save</button>
           <span class="word-count"
@@ -432,6 +441,7 @@ export class NoteEditor {
     source: this.noteId,
     computation: () => untracked(() => this.note()?.body ?? ''),
   });
+  protected readonly tags = linkedSignal(() => this.note()?.tags.join(', ') ?? '');
   protected readonly confirmingDelete = linkedSignal({
     source: this.noteId,
     computation: () => false,
@@ -469,7 +479,7 @@ export class NoteEditor {
     if (!this.canSave()) {
       return;
     }
-    this.save.emit({ title: this.title(), body: this.body() });
+    this.save.emit({ title: this.title(), body: this.body(), tags: this.tags().split(',') });
   }
 
   protected inputValue(event: Event): string {
